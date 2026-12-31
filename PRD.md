@@ -203,7 +203,7 @@ Catat waktu, kesalahan, tindakan yang dibatalkan, dan alasan keraguan. Jangan me
 | Perlukah checkpoint otomatis? | Tetap manual di 1.0 | Temuan kehilangan konteks pada beta dan persetujuan penyimpanan riwayat |
 | Shortcut awal | `Ctrl+Alt+Space`. Pengguna selalu dapat menggantinya. | Sudah terpakai aplikasi lain pada [perangkat uji pertama](prototipe/HASIL.md). Uji pada Word, Excel, VS Code, Chrome, Visual Paradigm, tata letak keyboard dengan AltGr, dan utilitas peluncur yang umum |
 | Penandatanganan installer | Coba program sertifikat untuk proyek open source sebelum membeli | Syarat dan biaya program, serta perilaku SmartScreen pada installer beta |
-| Alamat landing page | Alamat bawaan GitHub Pages | Pemeriksaan nama dan merek "Stowy" sebelum membeli domain |
+| Alamat landing page | `https://reyhanarmada.github.io/Stowy/` | Pemeriksaan nama dan merek "Stowy" sebelum membeli domain |
 | Pemilik akun penerbit ekstensi | Akun khusus proyek dengan pemilik cadangan | Keputusan pengelola sebelum pengajuan pertama |
 
 ## 10. Paket serah terima
