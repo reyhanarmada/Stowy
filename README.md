@@ -31,7 +31,7 @@ You need Windows 11 x64.
 2. Compare its checksum with the release notes:
 
    ```powershell
-   Get-FileHash .\Stowy_0.1.0-alpha.13_x64-setup.exe
+   Get-FileHash .\Stowy_0.1.0-alpha.14_x64-setup.exe
    ```
 
 3. Run the installer. It doesn't need administrator access.
@@ -109,4 +109,4 @@ Open **Settings**, then **Report a bug** or **Suggest an idea**, or write direct
 
 ## License
 
-[MIT](LICENSE). Third-party libraries and assets are listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
+[MIT](LICENSE). Third-party libraries and assets are listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). App names and logos shown on the landing page and in screenshots belong to their owners and aren't covered by the MIT license.

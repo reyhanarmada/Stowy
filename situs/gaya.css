@@ -67,19 +67,20 @@ nav a:hover { text-decoration: underline; }
 .wins { display: none; }
 
 .win { position: absolute; left: 50%; top: 50%; width: var(--cw); margin: calc(var(--cw) * -0.33) 0 0 calc(var(--cw) / -2); border-radius: 14px; background: #fff; box-shadow: 0 18px 36px -14px rgb(14 26 69 / 0.42); font-size: 14px; line-height: 20px; will-change: transform; }
-.bar { overflow: hidden; padding: 8px 14px; border-radius: 14px 14px 0 0; background: #e6ebf6; font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; text-overflow: ellipsis; }
+.bar { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 14px 14px 0 0; background: #e6ebf6; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 17px; }
+.bar img, .bar svg { flex: none; width: 30px; height: 30px; }
+.bar div, .bar small { overflow: hidden; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.bar small { display: block; color: var(--ink-2); font-size: 12px; font-weight: 400; line-height: 15px; }
 .in { min-height: calc(var(--cw) * 0.4); padding: 12px 14px 16px; color: var(--ink-2); }
 .in b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 17px; line-height: 21px; }
 .in span { display: block; }
-.doc .bar { background: #1f5fc4; color: #fff; }
-.dir .bar { background: var(--sun); }
 .dir span { padding-block: 3px; border-bottom: 1px solid var(--line); }
 .code { background: #1a2140; }
 .code .bar { background: #2b3563; color: #fff; }
+.code .bar small { color: #c3cdf5; }
 .code .in { overflow: hidden; color: #dfe6ff; font: 13px/20px Consolas, monospace; white-space: nowrap; }
 .code i { color: #ff9db0; font-style: normal; }
 .code em { color: #ffe07a; font-style: normal; }
-.music .bar { background: #12805c; color: #fff; }
 .music u { display: block; height: 5px; margin-top: 16px; border-radius: 3px; background: linear-gradient(90deg, #12805c 42%, var(--line) 42%); }
 .tick { position: absolute; right: -14px; top: -14px; width: 40px; fill: var(--red); stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; transform: scale(var(--c, 0)) rotate(calc((1 - var(--c, 0)) * -60deg)); }
 .tick circle { stroke-width: 2; }
@@ -180,12 +181,17 @@ footer { display: flow-root; overflow: clip; background: linear-gradient(var(--s
   .hero p, .on .caps p { font-size: 18px; line-height: 26px; }
   .on .caps li { top: 116px; }
   .win { font-size: 12px; line-height: 16px; }
+  .bar { gap: 8px; padding: 7px 9px; font-size: 12px; line-height: 15px; }
+  .bar img, .bar svg { width: 24px; height: 24px; }
+  .bar small { font-size: 11px; line-height: 14px; }
   .in { padding: 8px 10px 12px; }
   .in b { font-size: 14px; line-height: 17px; }
   .code .in { font-size: 10.5px; line-height: 16px; }
   .tick { width: 32px; right: -8px; top: -12px; }
   .install li { padding-left: 52px; }
 }
+
+.fine { font-size: 14px; }
 
 .policy { max-width: 760px; padding-block: 48px 96px; }
 .policy h1 { margin-top: 40px; font-size: clamp(42px, 7vw, 72px); }

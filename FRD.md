@@ -396,6 +396,7 @@ Gunakan data sintetis PRD. Kecuali dinyatakan lain, bandingkan keanggotaan tersi
 | T34 | Buka satu item, hapus satu item, lalu coba hapus item terakhir. Ganti tema saat beberapa jendela terbuka | Hanya item itu yang dibuka atau dihapus, file asli tetap ada, item terakhir ditolak. Semua jendela langsung mengikuti tema |
 | T36 | Isi Simpan sesi, lalu pindah lewat navbar, panel cepat, tray, dan tombol tutup. Hubungkan browser dari layar itu | Selalu ditanya sebelum draf dibuang. Menghubungkan browser tidak membuang draf |
 | T37 | Simpan aplikasi, folder, dan tab. Copot aplikasinya, lalu buka lagi sesinya. Buka data dari versi sebelumnya | Ikon tetap tampil. Sesi lama terbaca, mendapat banner, dan ikonnya terisi |
+| T38 | Putuskan ekstensi tepat setelah tab dibuka, sebelum jawabannya sampai | Stowy memeriksa tab yang terbuka lewat sambungan baru. Tab yang ada dilaporkan terbuka, dan tidak ada tab ganda. E09 hanya muncul bila alamatnya tidak ditemukan |
 | T35 | Pasang baru, lalu ganti bahasa saat Simpan sesi berisi draf dan jendela lain terbuka. Mulai ulang Stowy | Awalnya Inggris. Semua jendela dan menu tray berganti, draf tidak hilang, pilihan bertahan setelah mulai ulang |
 
 ### Pemetaan untuk QA
@@ -407,7 +408,7 @@ Gunakan data sintetis PRD. Kecuali dinyatakan lain, bandingkan keanggotaan tersi
 | P05 | F06 | S03, S04, S08 | T08, T16, T17 |
 | P06 | F07 | S05, S06 | T07, T09–T11, T25, T28 |
 | P07 | F08, F09, F10 | S06, S06a, S07 | T12–T15, T19, T30 |
-| P08 | F11, F14 | S08 | T20, T34, T36, T37 |
+| P08 | F11, F14 | S08 | T20, T34, T36, T37, T38 |
 | P09 | F12 | S01–S09 | T21, T22, T26, T35 |
 | P14 | F13 | S09 | T32 |
 | P10 | F06, F07, F10 | S05–S07 | T08, T18, T19, T23, T25 |

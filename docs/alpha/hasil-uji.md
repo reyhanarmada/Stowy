@@ -248,3 +248,13 @@ Diuji di aplikasi asli dengan data tiruan dan Google Chrome berprofil sementara.
 | Tema terang dan gelap, lebar 1100 dan 640, bahasa Indonesia | Terbaca dan tidak terpotong |
 
 Belum dicoba: menyeret gambar dan jendela dengan tetikus sungguhan, dan aplikasi tanpa ikon.
+
+## 0.1.0-alpha.14 · hasil tab yang keliru
+
+Dilaporkan pengguna: Google Scholar terbuka, tetapi Stowy menulis "Not confirmed".
+
+| Yang diuji | Hasil |
+|---|---|
+| Ekstensi dimatikan tepat setelah membuka tab, di Helium | Sebelum perbaikan: "Not confirmed" walau tab terbuka. Sesudahnya: terbuka, satu tab saja |
+
+Pemicu pastinya di laptop pelapor belum diketahui.
