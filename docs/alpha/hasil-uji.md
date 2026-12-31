@@ -233,3 +233,18 @@ Perbarui sekarang diuji dengan dua versi uji, kunci uji, dan server lokal:
 Sekali, versi uji gagal dimulai dengan galat WebView2 setelah proses uji sebelumnya dimatikan paksa. Galat itu tidak muncul lagi dalam lima kali start berikutnya, dan penyebab pastinya belum diketahui.
 
 Belum dicoba: pembaruan lewat GitHub sungguhan, dan tombol halaman unduhan di aplikasi asli.
+
+## 0.1.0-alpha.13 · dashboard satu jendela
+
+Diuji di aplikasi asli dengan data tiruan dan Google Chrome berprofil sementara.
+
+| Yang diuji | Hasil |
+|---|---|
+| Ikon asli untuk 6 aplikasi dan 1 folder yang sedang terbuka | Semua terisi, termasuk aplikasi Store |
+| Logo situs untuk 5 tab dari 3 situs | Semua terisi dan berbeda per situs |
+| Mengganti banner dan mengunggah gambar | Tersimpan tanpa menaikkan revisi |
+| Salinan data dari alpha.12 | Kedua sesi terbaca, mendapat banner, dan ikonnya terisi |
+| Ekstensi alpha.12 diganti alpha.13 di Helium, dengan Developer mode menyala | Memuat ulang sendiri, tetap aktif, dan tersambung |
+| Tema terang dan gelap, lebar 1100 dan 640, bahasa Indonesia | Terbaca dan tidak terpotong |
+
+Belum dicoba: menyeret gambar dan jendela dengan tetikus sungguhan, dan aplikasi tanpa ikon.

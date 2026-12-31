@@ -1,6 +1,6 @@
 [package]
 name = "stowy-app"
-version = "0.1.0-alpha.12"
+version = "0.1.0-alpha.13"
 edition = "2021"
 license = "MIT"
 publish = false
@@ -20,6 +20,8 @@ tauri-plugin-global-shortcut = "2"
 tauri-plugin-single-instance = "2"
 # TLS bawaan Windows, supaya program tidak membawa pustaka TLS sendiri.
 tauri-plugin-updater = { version = "2.14", default-features = false, features = ["native-tls"] }
+base64 = "0.23"
+png = "0.18"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["serde", "v4"] }
@@ -29,6 +31,7 @@ windows = { version = "0.62", features = [
     "Wdk_System_Threading",
     "Win32_Foundation",
     "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
     "Win32_Security",
     "Win32_Security_Authorization",
     "Win32_Storage_EnhancedStorage",

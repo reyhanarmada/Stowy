@@ -37,7 +37,7 @@ it("tidak melakukan apa pun pada Enter tanpa hasil", async () => {
   await opened();
   vi.mocked(api.search).mockResolvedValue([]);
   await userEvent.type(screen.getByRole("combobox"), "zzz");
-  await screen.findByText("No workspaces match your search.");
+  await screen.findByText("No sessions match your search.");
   await userEvent.keyboard("{Enter}");
   expect(api.openWindow).not.toHaveBeenCalled();
 });

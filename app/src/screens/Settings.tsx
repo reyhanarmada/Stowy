@@ -110,9 +110,11 @@ export function Settings() {
   }, [recording]);
 
   return (
-    <div className="window">
-      <main className="body settings">
-        <h1>{t("Settings")}</h1>
+    <div className="scroll">
+      <div className="settings">
+        <header className="page-head">
+          <h1>{t("Settings")}</h1>
+        </header>
         <section className="stack-s">
           <h3 id="theme">{t("Theme")}</h3>
           <div className="card pad stack-m">
@@ -149,7 +151,6 @@ export function Settings() {
             )}
           </div>
         </section>
-        <Browser />
         <section className="stack-s">
           <h3>{t("Quick panel")}</h3>
           <div className="card pad stack-m">
@@ -204,24 +205,12 @@ export function Settings() {
         </section>
         {info && <Updates {...info} />}
         <section className="stack-s">
-          <h3>{t("Feedback")}</h3>
-          <div className="card pad stack-m">
-            <div className="row wrap gap-s">
-              <button className="button" onClick={() => api.openFeedback("bug").catch((e) => setHint(message(codeOf(e))))}>
-                {t("Report a bug")}
-              </button>
-              <button className="button" onClick={() => api.openFeedback("idea").catch((e) => setHint(message(codeOf(e))))}>
-                {t("Suggest an idea")}
-              </button>
-            </div>
-            <p className="note">
-              {t(
-                "A GitHub form opens in your browser with only your Stowy and Windows versions filled in. Anyone can read reports, so leave out private file names.",
-              )}
-            </p>
+          <h3>{t("Privacy")}</h3>
+          <div className="card pad">
+            <p>{t("Your sessions stay on this computer, encrypted for your Windows account. Icons are saved with them so they still show when an app is gone.")}</p>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }
@@ -298,107 +287,7 @@ function Updates({ version, windows }: { version: string; windows: string }) {
           </div>
         )}
         <p className="note">
-          {t("Stowy contacts GitHub only when you click these buttons, and sends nothing about your workspaces. Updates are only installed after their signature is checked.")}
-        </p>
-      </div>
-    </section>
-  );
-}
-
-/** Nama tombol di browser tetap seperti aslinya, dan letaknya mengikuti kalimat. */
-function Step({ text, name }: { text: Text; name: string }) {
-  const [before, after] = t(text, { page: "\n", button: "\n" }).split("\n");
-  return (
-    <>
-      {before}
-      <strong>{name}</strong>
-      {after}
-    </>
-  );
-}
-
-const CHECK_EVERY = 2000;
-
-function Browser() {
-  const [chrome, setChrome] = useState<api.Chrome>();
-  const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
-
-  const load = () => api.getChrome().then(setChrome, (e) => setError(message(codeOf(e))));
-  useEffect(() => void load(), []);
-  // Statusnya berubah di browser, jadi ditanyakan berkala selama bagian ini terbuka.
-  useEffect(() => {
-    if (!chrome?.enabled) return;
-    const timer = setInterval(load, CHECK_EVERY);
-    return () => clearInterval(timer);
-  }, [chrome?.enabled]);
-
-  const turn = async (on: boolean) => {
-    setError("");
-    await api.setChrome(on).catch((e) => setError(message(codeOf(e))));
-    await load();
-  };
-
-  const connected = !!chrome?.browsers.length;
-  return (
-    <section className="stack-s">
-      <h3>{t("Browser tabs")}</h3>
-      <div className="card pad stack-m">
-        {chrome && (
-          <div className="row wrap">
-            <span className="grow" role="status">
-              {connected
-                ? t("Connected: {browsers}", { browsers: chrome.browsers.join(", ") })
-                : chrome.enabled
-                  ? t("Waiting for the Stowy extension in your browser…")
-                  : t("You can't choose browser tabs one by one yet.")}
-            </span>
-            <button className={chrome.enabled ? "button small" : "button primary"} onClick={() => turn(!chrome.enabled)}>
-              {chrome.enabled ? t("Disconnect") : t("Connect browser")}
-            </button>
-          </div>
-        )}
-        {chrome?.outdated && (
-          <div className="notice" role="alert">
-            <Icon name="warning" />
-            <span className="grow">{t("Stowy and its extension are on different versions. Reload the Stowy extension on your browser's extensions page.")}</span>
-          </div>
-        )}
-        {error && (
-          <div className="notice" role="alert">
-            <Icon name="warning" />
-            <span className="grow">{error}</span>
-          </div>
-        )}
-        {chrome?.enabled && (
-          <details key={String(connected)} open={!connected}>
-            <summary>{connected ? t("Install in another browser or profile") : t("How to install the extension")}</summary>
-            <ol className="steps">
-              <li>
-                <Step text="Open {page} in Chrome or another Chromium browser." name="chrome://extensions" />
-              </li>
-              <li>
-                <Step text="Turn on {button} in the top right, and keep it on." name="Developer mode" />
-              </li>
-              <li>
-                <Step text="Click {button}, then choose this folder:" name="Load unpacked" />
-                <span className="row wrap gap-s">
-                  <code className="grow">{chrome.folder}</code>
-                  <button
-                    className="button small"
-                    onClick={() => navigator.clipboard.writeText(chrome.folder).then(() => setCopied(true))}
-                  >
-                    {copied ? t("Copied") : t("Copy location")}
-                  </button>
-                </span>
-              </li>
-            </ol>
-          </details>
-        )}
-        <p className="note">
-          {t(
-            "Stowy only reads tab titles and addresses, when you save or resume a session. It doesn't read page contents, history, or incognito windows.",
-          )}
+          {t("Stowy contacts GitHub only when you click these buttons, and sends nothing about your sessions. Updates are only installed after their signature is checked.")}
         </p>
       </div>
     </section>

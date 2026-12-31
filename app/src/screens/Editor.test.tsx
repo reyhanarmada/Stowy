@@ -3,10 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as api from "../api";
 import { detail, item } from "../testing";
+import { mayLeave, setHandlers } from "../nav";
 import { Editor } from "./Editor";
 
 vi.mock("../api");
-let mayClose: () => boolean;
+const go = vi.fn();
+const back = vi.fn();
+const proceed = vi.fn();
 
 beforeEach(() => {
   vi.mocked(api.pickItems).mockResolvedValue({ added: [item("a"), item("b"), item("c")], rejected: [] });
@@ -16,12 +19,10 @@ beforeEach(() => {
     revision: 1,
     itemCount: input.keepItemIds.length + input.candidateIds.length,
   }));
-  vi.mocked(api.openWindow).mockResolvedValue();
-  vi.mocked(api.closeWindow).mockResolvedValue();
-  vi.mocked(api.onCloseRequest).mockImplementation(async (check) => {
-    mayClose = check;
-    return () => {};
-  });
+  vi.mocked(api.setEditing).mockResolvedValue();
+  for (const f of [go, back, proceed]) f.mockReset();
+  setHandlers({ go, back });
+  vi.mocked(api.onImageDropped).mockResolvedValue(() => {});
 });
 afterEach(cleanup);
 
@@ -30,7 +31,7 @@ const commits = () => vi.mocked(api.commitWorkspace).mock.calls.map(([input]) =>
 
 async function filled() {
   render(<Editor />);
-  await userEvent.type(screen.getByLabelText("Workspace name"), "Riset");
+  await userEvent.type(screen.getByLabelText("Name"), "Riset");
   await click("Add files");
   await screen.findByText("3 selected");
 }
@@ -72,7 +73,7 @@ it("memakai operationId yang sama saat mengulang, dan yang baru setelah draf ber
   vi.mocked(api.commitWorkspace).mockRejectedValue({ code: "E06" });
   await click(/^Save/);
   await click(/^Save/);
-  await userEvent.type(screen.getByLabelText("Workspace name"), " 2");
+  await userEvent.type(screen.getByLabelText("Name"), " 2");
   await click(/^Save/);
   const ids = commits().map((c) => c.operationId);
   expect(ids[0]).toBe(ids[1]);
@@ -92,12 +93,12 @@ it("mempertahankan draf saat nama sudah dipakai", async () => {
   await filled();
   vi.mocked(api.commitWorkspace).mockRejectedValue({ code: "NAME_TAKEN", detail: "lain" });
   await click(/^Save/);
-  await screen.findByText("Another workspace already has this name.");
+  await screen.findByText("Another session already has this name.");
   await click("Rename");
-  expect(document.activeElement).toBe(screen.getByLabelText("Workspace name"));
+  expect(document.activeElement).toBe(screen.getByLabelText("Name"));
   expect(screen.getByText("3 selected")).toBeTruthy();
   await click("Open");
-  expect(api.openWindow).toHaveBeenCalledWith("editor", "lain");
+  expect(go).toHaveBeenCalledWith({ page: "editor", workspace: "lain" });
 });
 
 it("mengelompokkan Tersimpan dan Baru saat memperbarui", async () => {
@@ -135,7 +136,7 @@ it("mempertahankan draf saat revisi berubah", async () => {
   await userEvent.type(screen.getByLabelText("Note"), "Catatan saya");
   vi.mocked(api.commitWorkspace).mockRejectedValueOnce({ code: "E10" });
   await click("Update 2 items");
-  await screen.findByText("This workspace has changed.");
+  await screen.findByText("This session has changed.");
   const latest = detail("ws", "Analisis", [item("lama0"), item("lama1"), item("lama2")]);
   vi.mocked(api.getWorkspace).mockResolvedValue({ ...latest, revision: 5, note: "Catatan orang lain" });
   await click("Review changes");
@@ -148,21 +149,34 @@ it("mempertahankan draf saat revisi berubah", async () => {
 
 it("bertanya sebelum membuang draf yang berubah", async () => {
   await filled();
-  let closes = true;
+  let leaves = true;
   act(() => {
-    closes = mayClose();
+    leaves = mayLeave(proceed);
   });
-  expect(closes).toBe(false);
+  expect(leaves).toBe(false);
   await click("Keep editing");
-  expect(api.closeWindow).not.toHaveBeenCalled();
-  await click("Cancel");
+  expect(proceed).not.toHaveBeenCalled();
+  act(() => void mayLeave(proceed));
   await click("Discard draft");
-  expect(api.closeWindow).toHaveBeenCalledOnce();
+  expect(proceed).toHaveBeenCalledOnce();
+});
+
+it("menyimpan gambar kepala dan ikon hanya bila diubah", async () => {
+  await filled();
+  await click(/^Save/);
+  expect(commits()[0].look).toBeUndefined();
+  cleanup();
+  await filled();
+  await click("Change icon and banner");
+  await click("Coffee break");
+  await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+  await click(/^Save 3/);
+  expect(commits()[1].look).toEqual({ image: undefined, banner: 5 });
 });
 
 it("menutup langsung bila draf tidak berubah", async () => {
   await updating();
-  expect(mayClose()).toBe(true);
+  expect(mayLeave(proceed)).toBe(true);
 });
 
 const running = (id: string, more: Partial<api.OpenItem> = {}): api.OpenItem => ({
@@ -184,7 +198,7 @@ it("menawarkan yang sedang terbuka tanpa mencentangnya", async () => {
   expect((await box(/Laporan\.docx Word · D:\\Kuliah/)).checked).toBe(false);
   expect((await box(/Discord App only/)).checked).toBe(false);
   await userEvent.click(await box(/Discord/));
-  await userEvent.type(screen.getByLabelText("Workspace name"), "Riset");
+  await userEvent.type(screen.getByLabelText("Name"), "Riset");
   await click("Save 1 item");
   expect(commits()[0]).toMatchObject({ candidateIds: ["Discord"] });
 });
@@ -207,7 +221,7 @@ it("menganggap draf bersih setelah centang dibatalkan", async () => {
   render(<Editor />);
   await userEvent.click(await box(/Laporan/));
   await userEvent.click(await box(/Laporan/));
-  expect(mayClose()).toBe(true);
+  expect(mayLeave(proceed)).toBe(true);
 });
 
 it("menandai lokasi dugaan dan hasil yang belum lengkap", async () => {
@@ -249,7 +263,7 @@ it("mengelompokkan tab per jendela dan menyimpan yang dicentang saja", async () 
   await tabsOf(2);
   expect(within(opened()).getAllByRole("checkbox")).toHaveLength(1);
   await userEvent.click(within(await tabsOf(1)).getByRole("checkbox", { name: /t2/ }));
-  await userEvent.type(screen.getByLabelText("Workspace name"), "Riset");
+  await userEvent.type(screen.getByLabelText("Name"), "Riset");
   await click("Save 1 item");
   expect(commits()[0]).toMatchObject({ candidateIds: ["t2"] });
 });
@@ -284,7 +298,7 @@ it("menawarkan menghubungkan browser bila belum tersambung", async () => {
   vi.mocked(api.scanOpen).mockResolvedValue({ items: [word], incomplete: false, linked: false });
   render(<Editor />);
   await userEvent.click(await screen.findByRole("button", { name: "Connect browser" }));
-  expect(api.openWindow).toHaveBeenCalledWith("settings");
+  expect(go).toHaveBeenCalledWith({ page: "browser" }, true);
 });
 
 it("tidak bisa menyimpan sebelum ruang kerja yang diperbarui termuat", async () => {
@@ -295,6 +309,6 @@ it("tidak bisa menyimpan sebelum ruang kerja yang diperbarui termuat", async () 
   vi.mocked(api.getWorkspace).mockResolvedValue(detail("ws", "Analisis", [item("a")]));
   await click("Try again");
   await screen.findByRole("button", { name: "Update 1 item" });
-  expect(screen.getByLabelText<HTMLInputElement>("Workspace name").value).toBe("Analisis");
+  expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Analisis");
   expect(screen.queryByText(/Your local data can't be read/)).toBeNull();
 });

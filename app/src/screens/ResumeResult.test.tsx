@@ -27,7 +27,6 @@ afterEach(cleanup);
 
 const show = () => render(<ResumeResult workspaceId="ws" operationId="op" />);
 const click = (name: string | RegExp) => userEvent.click(screen.getByRole("button", { name }));
-const poses = () => [...document.querySelectorAll("img")].map((img) => img.src);
 
 it("menampilkan catatan sebelum hasil pertama tiba", async () => {
   vi.mocked(api.resume).mockReturnValue(new Promise(() => {}));
@@ -51,7 +50,6 @@ it("tidak menyebut permintaan terkirim sebagai terbuka", async () => {
   await screen.findByText("7 of 8 requests sent");
   expect(document.body.textContent).not.toMatch(/\bTerbuka\b/);
   expect(screen.getAllByText("Request sent")).toHaveLength(7);
-  expect(poses().some((src) => src.includes("mencari"))).toBe(true);
 });
 
 it("menawarkan cari file atau lewati untuk E07", async () => {
@@ -70,7 +68,7 @@ it("menyimpan lokasi baru hanya setelah Ganti lokasi, lalu mencoba item itu saja
   show();
   await screen.findByText("7 of 8 requests sent");
   await click("Find i0.docx");
-  await screen.findByText("This workspace will use the new location.");
+  await screen.findByText("This session will use the new location.");
   expect(api.pickItems).toHaveBeenCalledWith("file");
   expect(screen.getByText("E:\\Baru")).toBeTruthy();
   expect(api.relink).not.toHaveBeenCalled();
@@ -136,7 +134,7 @@ it("memakai revisi terbaru setelah ruang kerja diubah di jendela lain", async ()
   await screen.findByText("7 of 8 requests sent");
   vi.mocked(api.getWorkspace).mockResolvedValue({ ...detail("ws", "Analisis Sistem", items), revision: 5 });
   await click("Try 1 item again");
-  await screen.findByText(/This workspace has changed/);
+  await screen.findByText(/This session has changed/);
   vi.mocked(api.resume).mockResolvedValue([sent("i0")]);
   await click("Try 1 item again");
   await screen.findByText("8 requests sent");

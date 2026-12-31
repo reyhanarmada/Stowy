@@ -1,29 +1,16 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { getLanguage, onLanguage, pageReady } from "./api";
-import { TitleBar } from "./components/TitleBar";
-import { applyLanguage, t } from "./i18n";
-import { Collection } from "./screens/Collection";
-import { Editor } from "./screens/Editor";
+import { getLanguage, onLanguage, pageReady, routeOf, type Screen } from "./api";
+import { App } from "./App";
+import { applyLanguage } from "./i18n";
 import { QuickPanel } from "./screens/QuickPanel";
-import { ResumeResult } from "./screens/ResumeResult";
-import { Settings } from "./screens/Settings";
 import "./theme.css";
 
 const params = new URLSearchParams(location.hash.slice(1));
 const screen = params.get("screen") ?? "panel";
-const workspace = params.get("workspace") ?? undefined;
-const operation = params.get("operation") ?? "";
+const start = routeOf({ screen: screen as Screen, workspace: params.get("workspace"), operation: params.get("operation") });
 
-const screens: Record<string, () => ReactNode> = {
-  panel: () => <QuickPanel />,
-  editor: () => <Editor workspaceId={workspace} />,
-  collection: () => <Collection />,
-  settings: () => <Settings />,
-  result: () => <ResumeResult workspaceId={workspace ?? ""} operationId={operation} />,
-};
-
-document.documentElement.dataset.screen = screen;
+document.documentElement.dataset.screen = screen === "panel" ? "panel" : "main";
 // Menu klik kanan bawaan browser hanya berguna di kolom teks.
 addEventListener("contextmenu", (event) => {
   if (!(event.target as HTMLElement).closest("input, textarea")) event.preventDefault();
@@ -39,17 +26,10 @@ function Root() {
     });
     return () => void stop.then((f) => f());
   }, []);
-  const page = (screens[screen] ?? screens.panel)();
-  if (screen === "panel") return page;
-  return (
-    <>
-      <TitleBar title={screen === "collection" ? t("Collection") : undefined} />
-      <div className="page">{page}</div>
-    </>
-  );
+  return screen === "panel" ? <QuickPanel /> : <App start={start} />;
 }
 
-const start = async () => {
+const open = async () => {
   // Data yang tidak terbaca tidak boleh menahan jendela, jadi pakai bahasa bawaan.
   applyLanguage(await getLanguage().catch(() => "en" as const));
   createRoot(document.getElementById("root")!).render(<Root />);
@@ -61,4 +41,4 @@ const start = async () => {
   await Promise.all([document.fonts.ready, painted]);
   await pageReady();
 };
-void start();
+void open();

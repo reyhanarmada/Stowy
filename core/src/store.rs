@@ -1,6 +1,6 @@
 //! Penyimpanan ruang kerja. Isi yang sensitif disegel DPAPI sebelum masuk SQLite.
 use crate::crypto;
-use crate::model::{IconKey, Item, ItemDraft, Workspace, WorkspaceDraft};
+use crate::model::{IconKey, Item, ItemDraft, Look, Workspace, WorkspaceDraft, BANNERS};
 use crate::resume::{ItemResult, Outcome};
 use crate::validate::{name_key, validate, DraftError};
 use rusqlite::{params, Connection, ErrorCode, OptionalExtension, Row, ToSql, TransactionBehavior};
@@ -24,6 +24,10 @@ CREATE TABLE result(
   outcome TEXT NOT NULL, reason_code TEXT, changed_at INTEGER NOT NULL, PRIMARY KEY(operation_id, item_id));
 CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 PRAGMA user_version = 1;";
+/// Versi skema tidak naik, karena versi Stowy yang lebih lama bisa mengabaikan tabel ini.
+const LOOKS: &str = "
+CREATE TABLE IF NOT EXISTS look(
+  workspace_id TEXT PRIMARY KEY REFERENCES workspace(id) ON DELETE CASCADE, banner INTEGER NOT NULL, secret BLOB)";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StoreError {
@@ -65,6 +69,12 @@ struct Secret {
     note: String,
     icon: IconKey,
     items: Vec<Item>,
+}
+
+#[derive(Serialize, Deserialize, Default)]
+struct LookSecret {
+    image: Option<String>,
+    icons: HashMap<Uuid, String>,
 }
 
 /// Proses melanjutkan yang terputus karena aplikasi berhenti mendadak.
@@ -208,7 +218,11 @@ impl Store {
             tx.execute_batch(SCHEMA)?;
             tx.commit()?;
         }
-        Ok(Store { conn, active: HashMap::new() })
+        let store = Store { conn, active: HashMap::new() };
+        // Tampilan hanya hiasan, jadi kegagalannya tidak boleh menahan data pengguna.
+        let _ = store.conn.execute_batch(LOOKS);
+        store.assign_banners();
+        Ok(store)
     }
 
     pub fn create(&mut self, op: Uuid, draft: WorkspaceDraft) -> Result<Saved, StoreError> {
@@ -239,6 +253,7 @@ impl Store {
         let saved = Saved { id: w.id, revision: 1, item_count: w.items.len() };
         log_save(&tx, op, "create", &saved)?;
         tx.commit()?;
+        self.assign_banners();
         self.verify(saved)
     }
 
@@ -299,6 +314,64 @@ impl Store {
         log_save(&tx, op, kind, &saved)?;
         tx.commit()?;
         self.verify(saved)
+    }
+
+    /// Banner bergiliran supaya sesi yang berdekatan tidak berwajah sama.
+    fn assign_banners(&self) {
+        let _ = self.conn.execute(
+            "INSERT INTO look(workspace_id, banner)
+             SELECT id, (coalesce((SELECT banner FROM look ORDER BY rowid DESC LIMIT 1), -1)
+               + row_number() OVER (ORDER BY created_at, rowid)) % ?1
+             FROM workspace WHERE id NOT IN (SELECT workspace_id FROM look) ORDER BY created_at, rowid",
+            [BANNERS],
+        );
+    }
+
+    /// Tampilan yang tidak terbaca diganti bawaan, karena isinya tetap bisa dipakai.
+    pub fn looks(&self) -> HashMap<Uuid, Look> {
+        let read = || -> rusqlite::Result<HashMap<Uuid, Look>> {
+            let mut stmt = self.conn.prepare("SELECT workspace_id, banner, secret FROM look")?;
+            let rows = stmt.query_map([], |r| {
+                let (id, banner, sealed): (String, u8, Option<Vec<u8>>) = (r.get(0)?, r.get(1)?, r.get(2)?);
+                let json = sealed.and_then(|s| crypto::open(&s).ok());
+                let secret: LookSecret = json.and_then(|j| serde_json::from_slice(&j).ok()).unwrap_or_default();
+                Ok((id, Look { banner: banner % BANNERS, image: secret.image, icons: secret.icons }))
+            })?;
+            Ok(rows.flatten().filter_map(|(id, look)| Some((Uuid::parse_str(&id).ok()?, look))).collect())
+        };
+        read().unwrap_or_default()
+    }
+
+    pub fn look(&self, id: Uuid) -> Look {
+        self.looks().remove(&id).unwrap_or_default()
+    }
+
+    fn put_look(conn: &Connection, id: Uuid, look: Look) -> Result<(), StoreError> {
+        let json = serde_json::to_vec(&LookSecret { image: look.image, icons: look.icons }).map_err(|e| StoreError::Sql(e.to_string()))?;
+        let sealed = crypto::seal(&json).map_err(|_| StoreError::Sql("DPAPI menolak menyegel data".into()))?;
+        conn.execute(
+            "INSERT INTO look VALUES(?1, ?2, ?3) ON CONFLICT(workspace_id) DO UPDATE SET banner = ?2, secret = ?3",
+            params![id.to_string(), look.banner, sealed],
+        )?;
+        Ok(())
+    }
+
+    /// Mengganti semua ikon item ruang kerja ini.
+    pub fn set_icons(&mut self, id: Uuid, icons: HashMap<Uuid, String>) -> Result<(), StoreError> {
+        Self::put_look(&self.conn, id, Look { icons, ..self.look(id) })
+    }
+
+    /// Mengganti ikon, banner, dan gambar sesi. Revisinya tetap, karena isinya tidak berubah.
+    pub fn customize(&mut self, id: Uuid, icon: IconKey, banner: u8, image: Option<String>) -> Result<(), StoreError> {
+        let icons = self.look(id).icons;
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let mut w = load(&tx, id)?;
+        if w.icon != icon {
+            w.icon = icon;
+            tx.execute("UPDATE workspace SET secret = ?2 WHERE id = ?1", params![id.to_string(), seal(&w)?])?;
+        }
+        Self::put_look(&tx, id, Look { banner: banner % BANNERS, image, icons })?;
+        Ok(tx.commit()?)
     }
 
     pub fn set_favorite(&mut self, id: Uuid, on: bool) -> Result<(), StoreError> {

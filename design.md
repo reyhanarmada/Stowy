@@ -1,6 +1,6 @@
 # Stowy · Panduan desain antarmuka
 
-**Versi 1.2.9 · 31 Desember 2026 · Windows 11 · Bahasa antarmuka Inggris, dengan pilihan Indonesia**  
+**Versi 1.3 · 31 Desember 2026 · Windows 11 · Bahasa antarmuka Inggris, dengan pilihan Indonesia**  
 [Tujuan produk](PRD.md) · [Perilaku dan kriteria uji](FRD.md)
 
 Gunakan dokumen ini untuk menyiapkan desain di Figma dan menerjemahkannya ke aplikasi desktop. Ukuran di sini adalah acuan awal dalam piksel logis pada skala 100%. Semua contoh memakai data ilustratif. Teks di dokumen ini ditulis dalam versi Indonesianya. Padanan Inggris, yang tampil sebagai bahasa awal, ada di [i18n.ts](app/src/i18n.ts). Hasil uji pada aplikasi alpha ada di [hasil uji](docs/alpha/hasil-uji.md).
@@ -39,15 +39,15 @@ Rubah bergaya vektor datar: kepala lebar, telinga tegak, tangan terbuka, dan sak
 | Berkas di `assets/brand/pose/` | Keadaan | Dipakai di |
 |---|---|---|
 | `melambai.svg` | Menyambut | S01, S02 |
-| `dokumen.svg` | Memilih yang akan disimpan | S03, S04 |
-| `tas.svg` | Ruang kerja sudah tersimpan | Kartu detail S08 |
-| `mencari.svg` | Sebagian item belum siap | S06 parsial |
-| `senang.svg` | Semua item terverifikasi terbuka | S06 selesai |
+| `dokumen.svg` | Memilih yang akan disimpan | Materi pengenalan |
+| `tas.svg` | Ruang kerja sudah tersimpan | Setelah menyimpan di S03 |
+| `mencari.svg` | Sebagian item belum siap | Materi pengenalan. S06 memakai banner sesinya |
+| `senang.svg` | Semua item terverifikasi terbuka | Materi pengenalan |
 | `tidur.svg` | Belum ada isi | Koleksi, arsip, dan pencarian kosong |
 
 - Di kepala layar, rubah mengintip dari balik kolom atau kartu dengan wajah dan benda di tangannya terlihat. Lebar kepala rubah minimal 130 px. Seluruh badan hanya ditampilkan bila tingginya minimal 200 px.
 - Jangan pakai `senang.svg` selama ada item yang gagal, dilewati, atau baru berstatus permintaan terkirim. Untuk keadaan itu pakai `mencari.svg`.
-- Satu layar hanya memuat satu rubah. Pose tidak berganti sendiri saat pengguna diam.
+- Satu layar hanya memuat satu rubah, kecuali banner sesi (lihat S08). Pose tidak berganti sendiri saat pengguna diam.
 
 - Jangan tampilkan maskot di S03a, S05, S06a, S07, dialog hapus, pemulihan data, atau di dekat pesan kegagalan. S06 boleh memakainya bila sebagian item berhasil, dengan masalah di kartu terpisah.
 - Maskot bersifat dekoratif bagi pembaca layar. Jangan menaruh informasi hanya pada ekspresinya.
@@ -254,7 +254,7 @@ Lebar ideal 560, tinggi mengikuti isi hingga 620 atau tinggi area kerja dikurang
 
 ### S03 · Simpan sesi
 
-Ukuran acuan 700 × 720 dengan tinggi adaptif. Kepala 136 memakai gradasi peach ke `surface` dengan rubah pose dokumen selebar 215 mengintip dari balik kolom nama, tidak di belakang pilihan ikon. Sela antartombol membuat badannya terlihat terpotong. Header dan footer tetap terlihat. Badan bergulir, termasuk catatan bila ruang vertikal terbatas.
+Halaman di jendela utama. Kolom kiri 280 berisi ikon, nama, dan catatan, sedangkan kolom kanan berisi daftar yang bisa dicentang. Header dan footer tetap terlihat. Badan bergulir, termasuk catatan bila ruang vertikal terbatas.
 
 ~~~text
  Simpan sesi                                               Tutup
@@ -397,36 +397,38 @@ Gunakan komponen yang sama untuk pembuka hilang dan Chrome terputus dengan tinda
 
 ### Bilah judul
 
-Semua jendela selain panel cepat memakai bilah judul buatan sendiri setinggi 36. Tiga tombol bulat 14 px berada di kiri dengan bidang klik 24 × 28: merah **Tutup**, kuning **Kecilkan**, hijau **Besarkan atau pulihkan**. Di sebelahnya ada tombol **Kembali** berpanah. Tombol ini menutup jendela dan menampilkan layar yang membukanya, atau panel cepat bila asalnya sudah ditutup. `Alt + panah kiri` melakukan hal yang sama. Draf yang belum disimpan tetap meminta konfirmasi. Lambang ketiga tombol bulat selalu terlihat supaya artinya tidak bergantung pada warna. Bilah dapat digeser dan diklik dua kali untuk membesarkan. Warnanya mengikuti bagian atas layar di bawahnya. Tombol tidak masuk urutan Tab karena Alt+F4 dan pintasan Win tetap berlaku.
+Tiga tombol bulat 14 px berada di atas navbar dengan bidang klik 24 × 28: merah **Tutup**, kuning **Kecilkan**, hijau **Besarkan atau pulihkan**. Lambangnya selalu terlihat, supaya artinya tidak bergantung pada warna. Jendela digeser lewat bagian atasnya.
 
-### S08 · Koleksi
+### S08 · Sesi
 
-Jendela ideal 1040 × 720. Kolom daftar 340 dan detail fleksibel. Tampilkan filter di atas daftar, tanpa sidebar terpisah. Detail dibuka oleh kartu gradasi berisi nama, catatan lengkap, tombol putih **Lanjutkan**, dan maskot di sisi peach. Anggota berada di kartu putih di bawahnya, lalu aksi yang terkait ruang kerja. **Simpan sesi** berada di bawah daftar.
+Semua layar selain panel cepat ada di satu jendela 1100 × 720 dengan navbar 216 di kiri. Rancangannya ada di halaman Figma **Dashboard (usulan)**.
 
 ~~~text
- Ruang kerja              │
- Cari…                    │ Analisis Sistem            (maskot)
- Semua  Favorit  Arsip    │       Diperbarui kemarin
-                          │
- Analisis Sistem          │ Catatan
- 8 item                   │ Lanjutkan diagram aktivitas dari
-                          │ alur persetujuan.
- Laporan magang           │ [Lanjutkan]
- 3 item                   │ Chrome                       5 tab
-                          │ Laporan.docx                  Word
-                          │ Diagram.vpp        Visual Paradigm
-                          │ SistemInformasi            VS Code
-                          │
- [Simpan sesi]            │ Perbarui         Favorit      Lainnya
+ (o)(o)(o)          Sesi                          [ Cari…      ]
+ [+ Simpan sesi]    +------------------------------------------+
+                    | Lanjutkan yang terakhir                  |
+ [#] Sesi           | Analisis Sistem                 (rubah)  |
+ [#] Favorit        | [Lanjutkan]                              |
+ [#] Arsip          +------------------------------------------+
+ ---------------    Sesi lainnya
+ [#] Tab browser •  +-----------+ +-----------+ +-----------+
+ [#] Pengaturan     | (rubah)   | | (rubah)   | | (rubah)   |
+ [#] Masukan        | Laporan   | | Skripsi   | | Belanja   |
+ Stowy 0.1.0        +-----------+ +-----------+ +-----------+
 ~~~
 
-Setiap baris item memiliki tombol **Buka** dan ikon **Hapus dari sesi**. Hasil membuka satu item tampil di atas daftar, tanpa jendela hasil. Arsip tidak menampilkan keduanya.
+- **Navbar:** tiap baris punya ubin ikon 26 berwarna tetap. Titik hijau di Tab browser berarti tersambung. Di bawah 780 px navbar menyusut menjadi ikon, dan namanya tetap terbaca oleh pembaca layar.
+- **Detail sesi:** banner berisi ikon 64, nama, catatan, dan **Lanjutkan semua**. **Ubah** berupa tombol, sedangkan favorit, arsip, dan hapus berupa ikon berlabel. Setiap item memiliki tombol **Buka** dan ikon **Hapus dari sesi**. Arsip hanya menyediakan **Pulihkan** dan hapus.
+- **Berpindah layar:** draf yang belum disimpan selalu ditanyakan dulu. **Hubungkan browser** dari layar simpan tampil di atasnya, supaya drafnya tetap ada.
+- **Kembali** ada di detail, ubah sesi, dan hasil. `Alt + panah kiri` berlaku di semua layar.
 
-**Lainnya** berisi Ubah nama, Arsipkan dan Hapus dari Stowy. Dalam arsip, **Pulihkan** menggantikan Lanjutkan. Hapus menggunakan dialog solid bernama: “Hapus Analisis Sistem dari Stowy? File asli dan tab yang terbuka tetap ada.” Fokus awal pada Batal.
+**Banner.** Sepuluh berkas 644 × 230 di `assets/brand/banner/`, masing-masing dengan satu warna dasar dan rubah setengah badan di kanan. Teks hanya di sisi kiri: biru tua `#0E1A45` di atas warna terang, putih di atas warna gelap. Nomor urutnya tersimpan bersama sesi, jadi jangan diubah. Banner menandai sesinya, bukan keadaan, dan boleh tampil beberapa sekaligus.
 
-### S09 · Pengaturan
+**Ikon item.** Selalu ikon asli, dengan garis tepi tipis supaya ikon putih atau hitam polos tetap terlihat di kedua tema.
 
-Bagian **Tab browser** menampilkan status sambungan, tombol **Hubungkan browser** atau **Putuskan**, dan tiga langkah memasang ekstensi dengan tombol **Salin lokasi**. Setelah tersambung, langkahnya dilipat. Penjelasan data yang dibaca selalu terlihat.
+### S09 · Pengaturan, Tab browser, dan Masukan
+
+Ketiganya halaman terpisah di navbar. **Tab browser** menampilkan status sambungan, tombol **Hubungkan browser** atau **Putuskan**, dan tiga langkah memasang ekstensi dengan tombol **Salin lokasi**. Setelah tersambung, langkahnya dilipat. Penjelasan data yang dibaca selalu terlihat.
 
 Kelompokkan baris pengaturan ke **Umum**, **Tampilan**, **Chrome**, **Data lokal**, dan **Masukan**. Gunakan satu kolom dengan label dan keterangan di kiri, kontrol di kanan. Penjelasan panjang pindah ke bawah label. Tema berupa tiga pilihan: **Ikuti Windows**, **Terang**, dan **Gelap**. Perubahan tema langsung tampak tanpa memindahkan fokus. Bahasa berupa dua pilihan, **English** dan **Bahasa Indonesia**, yang selalu ditulis dalam bahasanya sendiri. Tampilkan alasan “Efek transparansi dimatikan oleh Windows” bila mode Adaptif tidak bisa dipakai.
 
@@ -489,8 +491,8 @@ Kurva masuk usulan `cubic-bezier(0.2, 0, 0, 1)`. Tidak ada gerak saat diam, pant
 
 | Ruang tersedia setelah skala | Perilaku |
 |---|---|
-| ≥900 px lebar | Koleksi dua kolom, detail fleksibel. Panel cepat tetap ringkas. |
-| 640–899 px | Koleksi satu kolom dengan navigasi daftar → detail dan tombol kembali. Formulir memakai lebar yang tersedia. |
+| ≥900 px lebar | Navbar lengkap, kartu sesi beberapa kolom. Panel cepat tetap ringkas. |
+| 640–899 px | Simpan sesi menjadi satu kolom. Di bawah 780 navbar menyusut menjadi ikon. |
 | <640 px | Susun nama, lokasi dan aksi per baris. Tombol footer dapat turun baris. Ubah label sekunder menjadi menu dengan nama aksesibel. |
 | Tinggi <560 px | Gunakan jendela mendekati area kerja. Ringkas petunjuk shortcut. Scroll isi, pertahankan tombol utama bila memungkinkan. |
 | Teks 200% atau area sangat kecil | Biarkan header/footer ikut bergulir jika menyisakan kurang dari dua baris isi. Jangan menutupi fokus dengan footer lengket. |

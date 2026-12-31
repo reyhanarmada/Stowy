@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import source from "../../extension/background.js?raw";
 
-type Tab = { id: number; windowId: number; url: string };
+type Tab = { id: number; windowId: number; url: string; favIconUrl?: string };
 
 /** Browser tiruan: jendela berisi tab, cukup untuk aturan membuka tab. */
 function browser(...windows: string[][]) {
@@ -21,7 +21,7 @@ function browser(...windows: string[][]) {
     all.find((w) => w.id === windowId)!.tabs.push({ id: next++, windowId, url });
   };
   const chrome = {
-    runtime: { connectNative: () => port, onInstalled: listen, onStartup: listen, getManifest: () => ({ version: "1" }), reload: vi.fn() },
+    runtime: { connectNative: () => port, onInstalled: listen, onStartup: listen, getURL: (path: string) => `chrome-extension://stowy${path}`, getManifest: () => ({ version: "1" }), reload: vi.fn() },
     storage: { local: { get: async () => ({ ...stored }), set: async (values: object) => void Object.assign(stored, values) } },
     action: { setTitle: async () => {}, onClicked: listen },
     tabs: {
@@ -54,7 +54,12 @@ function browser(...windows: string[][]) {
     ask({ id: 1, type: "hello", version });
     return new Promise((done) => setTimeout(() => done(answered.mock.calls.length), 20));
   };
-  return { open, hello, layout: () => all.map((w) => w.tabs.map((t) => t.url)), chrome };
+  const tabs = () =>
+    new Promise<{ tabs: { url: string; window: number; icon?: string }[] }>((done) => {
+      reply = done as typeof reply;
+      ask({ id: 1, type: "tabs" });
+    });
+  return { open, hello, tabs, all, layout: () => all.map((w) => w.tabs.map((t) => t.url)), chrome };
 }
 const [a, b, c, lain] = ["https://a.id/", "https://b.id/", "https://c.id/", "https://lain.id/"];
 
@@ -108,4 +113,28 @@ it("memuat ulang diri sekali saat Stowy membawa versi lain", async () => {
   // Masih versi lama setelah dimuat ulang, jadi tetap tersambung daripada berputar terus.
   expect(await hello("2")).toBe(1);
   expect(chrome.runtime.reload).toHaveBeenCalledTimes(1);
+});
+
+it("mengambil logo situs dari simpanan browser, bukan dari internet", async () => {
+  const seen: string[] = [];
+  vi.stubGlobal("fetch", async (url: string) => {
+    seen.push(url);
+    if (url.includes("c.id")) throw new Error("gagal");
+    return new Response(new Uint8Array([1, 2, 3]));
+  });
+  const { tabs, all } = browser([a, b, c]);
+  all[0].tabs[0].favIconUrl = "https://a.id/logo.png";
+  all[0].tabs[2].favIconUrl = "https://c.id/logo.png";
+  const got = (await tabs()).tabs;
+  expect(got.map((t) => t.icon)).toEqual(["data:image/png;base64,AQID", undefined, undefined]);
+  expect(got.every((t) => t.window === 1)).toBe(true);
+  expect(seen.every((url) => url.startsWith("chrome-extension://stowy/_favicon/?"))).toBe(true);
+  vi.unstubAllGlobals();
+});
+
+it("tetap melaporkan tab terbuka walau jendelanya tidak bisa dimajukan", async () => {
+  const { open, chrome } = browser([lain, b]);
+  chrome.windows.update.mockRejectedValue(new Error("ditolak"));
+  expect((await open([[a]], [[b]])).results).toEqual([{ item: a, outcome: "opened" }]);
+  expect((await open([[b]])).results).toEqual([{ item: b, outcome: "alreadyOpen" }]);
 });

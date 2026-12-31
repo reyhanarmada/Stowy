@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -48,6 +49,18 @@ pub struct Item {
     pub locator: String,
     pub opener_id: Option<String>,
     pub ordinal: u32,
+}
+
+/// Banyaknya gambar kepala sesi. Berkasnya ada di assets/brand/banner.
+pub const BANNERS: u8 = 10;
+
+/// Tampilan ruang kerja. Hanya hiasan, jadi terpisah dari isinya dan tidak menaikkan revisi.
+/// Gambarnya berupa data URL.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Look {
+    pub banner: u8,
+    pub image: Option<String>,
+    pub icons: HashMap<Uuid, String>,
 }
 
 /// Semua waktu dalam milidetik UTC.

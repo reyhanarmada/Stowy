@@ -2,6 +2,7 @@ import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "re
 import * as api from "../api";
 import { Fox } from "../components/Fox";
 import { Icon } from "../components/Icon";
+import { SessionIcon } from "../components/SessionIcon";
 import { t } from "../i18n";
 import { codeOf, describeCounts, fullTime, message, relativeTime } from "../text";
 
@@ -86,7 +87,7 @@ export function QuickPanel() {
       <header className="panel-head">
         <div className="row">
           <span className="brand grow">Stowy</span>
-          <button className="icon-button" aria-label={t("Collection")} title={t("Collection")} onClick={() => api.openWindow("collection")}>
+          <button className="icon-button" aria-label={t("Sessions")} title={t("Sessions")} onClick={() => api.openWindow("sessions")}>
             <Icon name="library" />
           </button>
           <button className="icon-button" aria-label={t("Settings")} title={t("Settings")} onClick={() => api.openWindow("settings")}>
@@ -105,7 +106,7 @@ export function QuickPanel() {
             ref={input}
             className="field"
             role="combobox"
-            aria-label={t("Search workspaces")}
+            aria-label={t("Search sessions")}
             aria-expanded={items.length > 0}
             aria-controls="hits"
             aria-activedescendant={items.length ? `hit-${active}` : undefined}
@@ -161,7 +162,7 @@ export function QuickPanel() {
                   {t("Save session")}
                 </button>
               </div>
-              <ul className="panel-list" id="hits" role="listbox" aria-label={t("Workspaces")}>
+              <ul className="panel-list" id="hits" role="listbox" aria-label={t("Sessions")}>
                 {items.map((w, i) => (
                   <li
                     key={w.id}
@@ -173,9 +174,7 @@ export function QuickPanel() {
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setActive(i)}
                   >
-                    <span className="bag">
-                      <Icon name={`${w.icon}-filled`} size={24} />
-                    </span>
+                    <SessionIcon icon={w.icon} image={w.image} />
                     <span className="grow">
                       <span className="row gap-s">
                         <span className="name">{w.name}</span>
@@ -197,7 +196,7 @@ export function QuickPanel() {
                 ))}
               </ul>
               {query && hits?.query === query && items.length === 0 && (
-                <p role="status">{t("No workspaces match your search.")}</p>
+                <p role="status">{t("No sessions match your search.")}</p>
               )}
             </>
           )

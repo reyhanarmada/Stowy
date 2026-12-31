@@ -10,6 +10,8 @@ export const summary = (id: string, name: string, more: Partial<WorkspaceSummary
   revision: 1,
   updatedAt: 0,
   counts: { file: 2, folder: 1, project: 0, app: 0, tab: 0 },
+  banner: 0,
+  icons: [],
   ...more,
 });
 

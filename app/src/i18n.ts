@@ -3,8 +3,8 @@ const ID = {
   // Pesan
   "That shortcut is already in use.": "Shortcut sudah digunakan.",
   "Your browser isn't connected yet. Open it, then try again.": "Browser belum terhubung. Buka browsernya, lalu coba lagi.",
-  "Stowy couldn't confirm the workspace was saved. Check your Collection before saving again.":
-    "Penyimpanan ruang kerja belum terverifikasi. Periksa Koleksi sebelum menyimpan lagi.",
+  "Stowy couldn't confirm the session was saved. Check Sessions before saving again.":
+    "Penyimpanan sesi belum terverifikasi. Periksa halaman Sesi sebelum menyimpan lagi.",
   "The file isn't at its last location.": "File tidak ditemukan di lokasi terakhir.",
   "This app can't be opened. It may have been uninstalled or moved.": "Aplikasi ini tidak bisa dibuka. Mungkin sudah dicopot atau dipindah.",
   "Windows couldn't open this app yet. Wait a moment, then try again.": "Windows belum bisa membuka aplikasi ini. Tunggu sebentar, lalu coba lagi.",
@@ -12,21 +12,21 @@ const ID = {
   "The browser connection couldn't be set up. Try again.": "Sambungan browser belum bisa diatur. Coba lagi.",
   "No app is available to open this, or access was denied.": "Pembuka tidak tersedia atau akses ditolak.",
   "The app hasn't responded yet.": "Hasil dari aplikasi belum diterima.",
-  "This workspace has changed.": "Ruang kerja telah berubah.",
+  "This session has changed.": "Sesi telah berubah.",
   "Your local data can't be read. Stowy hasn't changed or overwritten it.": "Data lokal belum bisa dibaca. Stowy tidak mengubah atau menimpanya.",
   "This type of file can't be saved.": "Jenis file ini tidak dapat disimpan.",
   "Stowy only supports locations on this computer's own drives for now.": "Stowy baru mendukung lokasi di disk komputer ini.",
   "Windows denied access to this location.": "Windows menolak akses ke lokasi ini.",
-  "Give this workspace a name.": "Beri nama ruang kerja ini.",
+  "Give this session a name.": "Beri nama sesi ini.",
   "Names can be up to 80 characters.": "Nama maksimal 80 karakter.",
   "Notes can be up to 500 characters.": "Catatan maksimal 500 karakter.",
   "Choose at least one item.": "Pilih minimal satu item.",
-  "A workspace can hold up to 200 items.": "Satu ruang kerja maksimal berisi 200 item.",
-  "Another workspace already has this name.": "Nama ini sudah dipakai ruang kerja lain.",
-  "This workspace no longer exists.": "Ruang kerja ini sudah tidak ada.",
-  "This workspace is archived. Restore it from your Collection first.": "Ruang kerja ini diarsipkan. Pulihkan dulu dari Koleksi.",
-  "This workspace is being opened. Wait until it finishes.": "Ruang kerja ini sedang dibuka. Tunggu sampai prosesnya selesai.",
-  "The disk is full. The workspace hasn't been saved.": "Disk penuh. Ruang kerja belum tersimpan.",
+  "A session can hold up to 200 items.": "Satu sesi maksimal berisi 200 item.",
+  "Another session already has this name.": "Nama ini sudah dipakai sesi lain.",
+  "This session no longer exists.": "Sesi ini sudah tidak ada.",
+  "This session is archived. Restore it from Archive first.": "Sesi ini diarsipkan. Pulihkan dulu dari Arsip.",
+  "This session is being opened. Wait until it finishes.": "Sesi ini sedang dibuka. Tunggu sampai prosesnya selesai.",
+  "The disk is full. The session hasn't been saved.": "Disk penuh. Sesi belum tersimpan.",
   "That didn't work. Try again.": "Tindakan ini belum berhasil. Coba lagi.",
 
   // Jumlah dan waktu
@@ -58,17 +58,14 @@ const ID = {
   Delete: "Hapus",
   "Try again": "Coba lagi",
   Resume: "Lanjutkan",
-  Update: "Perbarui",
   Open: "Buka",
   Items: "Item",
   Note: "Catatan",
   "Save session": "Simpan sesi",
-  "Update workspace": "Perbarui ruang kerja",
-  Collection: "Koleksi",
   Settings: "Pengaturan",
   "Connect browser": "Hubungkan browser",
   "Change shortcut": "Ganti shortcut",
-  "No workspaces match your search.": "Tidak ada ruang kerja yang cocok dengan pencarianmu.",
+  "No sessions match your search.": "Tidak ada sesi yang cocok dengan pencarianmu.",
 
   // Item
   "App only": "Hanya aplikasinya",
@@ -77,16 +74,12 @@ const ID = {
     "Kode akses di alamat ini dibuang. Halamannya mungkin meminta masuk lagi.",
 
   // Koleksi
-  All: "Semua",
   Favorites: "Favorit",
   Archive: "Arsip",
-  "No workspaces yet. Choose files or folders you want to open again.": "Belum ada ruang kerja. Pilih file atau folder yang ingin dibuka lagi.",
   "No favorites yet.": "Belum ada favorit.",
   "Your archive is empty.": "Arsip masih kosong.",
-  "Search your collection": "Cari di koleksi",
   "Search names or notes": "Cari nama atau catatan",
-  Filter: "Filter",
-  "Workspace list": "Daftar ruang kerja",
+  "Session list": "Daftar sesi",
   Restore: "Pulihkan",
   "Asked Windows to open {name}.": "Permintaan membuka {name} terkirim.",
   "Open {name}": "Buka {name}",
@@ -98,8 +91,7 @@ const ID = {
   "Add to favorites": "Jadikan favorit",
   "Move to archive": "Arsipkan",
   "Delete from Stowy": "Hapus dari Stowy",
-  "Choose a workspace from the list.": "Pilih ruang kerja di daftar.",
-  "Remove {name} from {workspace}?": "Hapus {name} dari {workspace}?",
+  "Remove {name} from {session}?": "Hapus {name} dari {session}?",
   "Only its entry in this session is removed. The original file or app stays where it is.":
     "Hanya catatannya di sesi ini yang dihapus. File atau aplikasi aslinya tetap ada.",
   "Delete {name} from Stowy?": "Hapus {name} dari Stowy?",
@@ -122,10 +114,6 @@ const ID = {
   "{n} items saved. All your windows are still open.": "{n} item tersimpan. Semua jendela tetap terbuka.",
   "Stowy saved the locations. Save any document changes in their own apps.":
     "Yang tersimpan adalah lokasinya. Simpan perubahan dokumen di aplikasi asal.",
-  "View collection": "Lihat koleksi",
-  Done: "Selesai",
-  "Workspace name": "Nama ruang kerja",
-  Icon: "Ikon",
   "Where do you want to pick up?": "Mau lanjut dari mana?",
   "Open now": "Sedang terbuka",
   "{n} of {total} selected": "{n} dari {total} dipilih",
@@ -162,14 +150,14 @@ const ID = {
   "Update {n} item": "Perbarui {n} item",
   "Update {n} items": "Perbarui {n} item",
   "Discard these changes?": "Buang perubahan ini?",
-  "Changes in this window haven't been saved. Your original files aren't affected.":
-    "Perubahan di jendela ini belum tersimpan. File aslinya tidak terpengaruh.",
+  "This session hasn't been saved. Your original files aren't affected.":
+    "Sesi ini belum tersimpan. File aslinya tidak terpengaruh.",
   "Keep editing": "Lanjut edit",
   "Discard draft": "Buang draf",
 
   // Panel cepat
   "Where were you?": "Lanjut dari mana?",
-  "Search workspaces": "Cari ruang kerja",
+  "Search sessions": "Cari sesi",
   "Search names, notes, or files": "Cari nama, catatan, atau file",
   "Your last session was interrupted": "Sesi sebelumnya terputus",
   "Review results": "Tinjau hasil",
@@ -178,7 +166,7 @@ const ID = {
     "Stowy menyimpan lokasi file dan folder pilihanmu. Simpan perubahan dokumen di aplikasi asal.",
   "Search results": "Hasil pencarian",
   Recent: "Baru digunakan",
-  Workspaces: "Ruang kerja",
+  Sessions: "Sesi",
   Choose: "Pilih",
   Clear: "Bersihkan",
 
@@ -208,7 +196,7 @@ const ID = {
   "Try {n} items again": "Coba lagi untuk {n} item",
   "Back to work": "Kembali bekerja",
   "Change this item's location?": "Ganti lokasi item ini?",
-  "This workspace will use the new location.": "Ruang kerja ini akan memakai lokasi baru.",
+  "This session will use the new location.": "Sesi ini akan memakai lokasi baru.",
   "Old location": "Lama",
   "New location": "Baru",
   "Change location": "Ganti lokasi",
@@ -252,8 +240,8 @@ const ID = {
   "You have the latest version.": "Anda memakai versi terbaru.",
   "Stowy {version} is available.": "Stowy {version} sudah tersedia.",
   "Update now": "Perbarui sekarang",
-  "Stowy is still opening items or a save window is open. Finish that first, then update.":
-    "Stowy masih membuka item atau jendela simpan masih terbuka. Selesaikan dulu, lalu perbarui.",
+  "Stowy is still opening items, or a session isn't saved yet. Finish that first, then update.":
+    "Stowy masih membuka item, atau ada sesi yang belum disimpan. Selesaikan dulu, lalu perbarui.",
   "The update couldn't be installed. Your current version still works. Try again, or download it yourself.":
     "Pembaruan belum bisa dipasang. Versi Anda sekarang tetap berfungsi. Coba lagi, atau unduh sendiri.",
   "Downloading. Stowy will close, install the update, then open again.":
@@ -261,13 +249,11 @@ const ID = {
   "Open download page": "Buka halaman unduhan",
   "Couldn't check for updates. Check your internet connection, then try again.":
     "Pembaruan belum bisa diperiksa. Periksa koneksi internet Anda, lalu coba lagi.",
-  "Stowy contacts GitHub only when you click these buttons, and sends nothing about your workspaces. Updates are only installed after their signature is checked.":
-    "Stowy hanya menghubungi GitHub saat tombol ini diklik, dan tidak mengirim apa pun tentang ruang kerja Anda. Pembaruan hanya dipasang setelah tanda tangannya diperiksa.",
+  "Stowy contacts GitHub only when you click these buttons, and sends nothing about your sessions. Updates are only installed after their signature is checked.":
+    "Stowy hanya menghubungi GitHub saat tombol ini diklik, dan tidak mengirim apa pun tentang sesi Anda. Pembaruan hanya dipasang setelah tanda tangannya diperiksa.",
   Feedback: "Masukan",
   "Report a bug": "Laporkan bug",
   "Suggest an idea": "Beri saran",
-  "A GitHub form opens in your browser with only your Stowy and Windows versions filled in. Anyone can read reports, so leave out private file names.":
-    "Formulir GitHub terbuka di browser dan hanya terisi versi Stowy serta Windows. Laporan bisa dibaca semua orang, jadi jangan tulis nama file pribadi.",
   "Browser tabs": "Tab browser",
   "Connected: {browsers}": "Terhubung: {browsers}",
   "Waiting for the Stowy extension in your browser…": "Menunggu ekstensi Stowy di browser…",
@@ -282,8 +268,54 @@ const ID = {
   "Click {button}, then choose this folder:": "Klik {button}, lalu pilih folder ini:",
   Copied: "Tersalin",
   "Copy location": "Salin lokasi",
-  "Stowy only reads tab titles and addresses, when you save or resume a session. It doesn't read page contents, history, or incognito windows.":
-    "Stowy hanya membaca judul dan alamat tab, saat Anda menyimpan atau melanjutkan sesi. Isi halaman, riwayat, dan jendela penyamaran tidak dibaca.",
+  "Stowy only reads tab titles, addresses, and site icons, when you save or resume a session. It doesn't read page contents, history, or incognito windows.":
+    "Stowy hanya membaca judul, alamat, dan ikon situs tab, saat Anda menyimpan atau melanjutkan sesi. Isi halaman, riwayat, dan jendela penyamaran tidak dibaca.",
+
+  // Dashboard
+  "Main menu": "Menu utama",
+  Connected: "Terhubung",
+  "Pick up where you left off": "Lanjutkan yang terakhir",
+  "Other sessions": "Sesi lainnya",
+  "No sessions yet. Save the apps, files, and tabs you want to open again.":
+    "Belum ada sesi. Simpan aplikasi, file, dan tab yang ingin dibuka lagi.",
+  "Restore {name}": "Pulihkan {name}",
+  "Resume {name}": "Lanjutkan {name}",
+  "Resume all": "Lanjutkan semua",
+  Edit: "Ubah",
+  "Edit session": "Ubah sesi",
+  Name: "Nama",
+  "For example, Thesis or Client work": "Misalnya Skripsi atau Proyek klien",
+  "View session": "Lihat sesi",
+  "Change icon and banner": "Ganti ikon dan banner",
+  "Session icon": "Ikon sesi",
+  "Drop an image here, or choose one from your computer.": "Seret gambar ke sini, atau pilih dari komputer.",
+  "Upload image": "Unggah gambar",
+  "This image couldn't be read. Try a PNG, JPG, or WebP file.": "Gambar ini tidak bisa dibaca. Coba file PNG, JPG, atau WebP.",
+  "Built-in icons": "Ikon bawaan",
+  Banner: "Banner",
+  Waving: "Melambai",
+  Peeking: "Mengintip",
+  Sleeping: "Tidur",
+  "Listening to music": "Mendengarkan musik",
+  Reading: "Membaca",
+  "Coffee break": "Rehat kopi",
+  Searching: "Mencari",
+  Celebrating: "Merayakan",
+  "Tidying up": "Merapikan",
+  "Rainy day": "Hari hujan",
+  Privacy: "Privasi",
+  "Your sessions stay on this computer, encrypted for your Windows account. Icons are saved with them so they still show when an app is gone.":
+    "Sesi Anda tetap di komputer ini dan dienkripsi untuk akun Windows Anda. Ikonnya ikut disimpan supaya tetap tampil walau aplikasinya sudah tidak ada.",
+  "Something didn't open, looked wrong, or stopped working.": "Ada yang tidak terbuka, tampil keliru, atau berhenti berfungsi.",
+  "Something you wish Stowy could do, or do better.": "Hal yang Anda ingin bisa dilakukan Stowy, atau dilakukan lebih baik.",
+  "What happens next": "Setelah itu",
+  "A GitHub form opens in your browser": "Formulir GitHub terbuka di browser",
+  "You need a free GitHub account. Your Stowy and Windows versions are already filled in.":
+    "Anda perlu akun GitHub gratis. Versi Stowy dan Windows sudah terisi.",
+  "Say what happened": "Ceritakan kejadiannya",
+  "Write what you did and what you expected. A screenshot helps.": "Tulis yang Anda lakukan dan hasil yang diharapkan. Tangkapan layar sangat membantu.",
+  "Send it": "Kirim",
+  "Anyone can read reports, so leave out private names and file names.": "Laporan bisa dibaca semua orang, jadi jangan tulis nama orang atau file pribadi.",
 };
 
 export type Text = keyof typeof ID;

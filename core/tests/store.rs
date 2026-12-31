@@ -1,6 +1,8 @@
 mod common;
 use common::*;
+use std::collections::HashMap;
 use std::fs;
+use stowy_core::model::IconKey;
 use stowy_core::store::{Store, StoreError};
 use uuid::Uuid;
 
@@ -127,4 +129,45 @@ fn profiles_known_before_this_rule_are_replaced_too() {
     store.set_setting("browser:baru", "helium.exe").unwrap();
     store.greet_browser("baru", "helium.exe", &[]).unwrap();
     assert_eq!(store.current_profile("lama").unwrap(), "baru");
+}
+
+#[test]
+fn banners_take_turns_and_looks_survive_edits() {
+    let (_d, mut s) = temp_store();
+    let ids: Vec<_> = (0..11).map(|n| s.create(Uuid::new_v4(), draft(&format!("Sesi {n}"), 1)).unwrap().id).collect();
+    let banners: Vec<_> = ids.iter().map(|id| s.look(*id).banner).collect();
+    assert_eq!(banners, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]);
+
+    let item = s.get(ids[0]).unwrap().items[0].id;
+    s.set_icons(ids[0], HashMap::from([(item, "ikon".into())])).unwrap();
+    s.customize(ids[0], IconKey::Backpack, 7, Some("gambar".into())).unwrap();
+    let w = s.get(ids[0]).unwrap();
+    // Mengganti tampilan bukan revisi baru, supaya layar yang sedang terbuka tidak dianggap tertinggal.
+    assert_eq!((w.icon, w.revision), (IconKey::Backpack, 1));
+    let look = s.look(ids[0]);
+    assert_eq!((look.banner, look.image.as_deref(), look.icons[&item].as_str()), (7, Some("gambar"), "ikon"));
+    assert_eq!(s.looks().len(), 11);
+
+    s.customize(ids[0], IconKey::Folder, 7, None).unwrap();
+    assert_eq!((s.look(ids[0]).image, s.look(ids[0]).icons.len()), (None, 1));
+    s.delete(ids[0]).unwrap();
+    assert_eq!(s.looks().len(), 10);
+    assert_eq!(s.customize(ids[0], IconKey::Folder, 1, None), Err(StoreError::NotFound));
+}
+
+#[test]
+fn images_are_sealed_and_older_data_gets_a_banner() {
+    let (d, mut s) = temp_store();
+    let id = s.create(Uuid::new_v4(), draft("Lama", 1)).unwrap().id;
+    s.customize(id, IconKey::Folder, 3, Some("rahasia-gambar".into())).unwrap();
+    drop(s);
+    let path = d.path().join("stowy.db");
+    let db = rusqlite::Connection::open(&path).unwrap();
+    let sealed: Vec<u8> = db.query_row("SELECT secret FROM look", [], |r| r.get(0)).unwrap();
+    assert!(!String::from_utf8_lossy(&sealed).contains("rahasia"));
+    // Seperti data dari versi sebelum ada banner.
+    db.execute_batch("DROP TABLE look").unwrap();
+    drop(db);
+    let s = Store::open(&path).unwrap();
+    assert_eq!((s.look(id).banner, s.looks().len(), s.list().unwrap().len()), (0, 1, 1));
 }

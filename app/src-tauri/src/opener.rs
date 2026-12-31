@@ -71,7 +71,7 @@ fn app_exists(locator: &str) -> bool {
     }
 }
 
-fn find_vscode() -> Option<PathBuf> {
+pub fn find_vscode() -> Option<PathBuf> {
     [("LOCALAPPDATA", r"Programs\Microsoft VS Code\Code.exe"), ("ProgramFiles", r"Microsoft VS Code\Code.exe")]
         .into_iter()
         .filter_map(|(base, rest)| Some(PathBuf::from(std::env::var_os(base)?).join(rest)))

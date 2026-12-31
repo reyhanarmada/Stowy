@@ -8,7 +8,7 @@ export function ItemText({ item }: { item: Item & Partial<OpenItem> }) {
   const place = item.kind === "app" ? t("App only") : item.folder;
   return (
     <>
-      <Icon name={ICON[item.kind]} />
+      {item.icon ? <img className="item-icon" src={item.icon} alt="" draggable={false} /> : <Icon name={ICON[item.kind]} size={28} />}
       <span className="grow label">
         <p className="name">{item.label}</p>
         <p className="meta" title={item.folder || undefined}>

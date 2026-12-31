@@ -4,30 +4,26 @@ import { Dialog } from "../components/Dialog";
 import { Fox } from "../components/Fox";
 import { Icon } from "../components/Icon";
 import { ItemText } from "../components/ItemText";
-import { BACK } from "../components/TitleBar";
+import { type Appearance, Customize } from "../components/Customize";
+import { SessionIcon } from "../components/SessionIcon";
 import { plural, t, type Text } from "../i18n";
+import { back, go, goOver, setGuard } from "../nav";
 import { codeOf, message } from "../text";
 
-type Draft = {
+type Draft = Appearance & {
   name: string;
   note: string;
-  icon: api.IconKey;
   /** ID item tersimpan yang dikeluarkan pengguna. */
   removed: string[];
   added: (api.Item & { checked: boolean })[];
 };
 
 const EMPTY: Draft = { name: "", note: "", icon: "briefcase", removed: [], added: [] };
-const ICONS: [api.IconKey, Text][] = [
-  ["briefcase", "Briefcase"],
-  ["backpack", "Backpack"],
-  ["folder", "Folder"],
-];
 const place = (i: api.Item) =>
   i.address ?? `${i.kind === "project"}|${i.kind === "app"}|${i.folder}|${i.label}`.toLowerCase();
 const windowOf = (i: api.OpenItem) => t("{app} tabs, window {n}", { app: i.app, n: i.window ?? "" });
 
-export function Editor({ workspaceId }: { workspaceId?: string }) {
+export function Editor({ workspaceId, shown = true }: { workspaceId?: string; shown?: boolean }) {
   const [base, setBase] = useState<api.WorkspaceDetail>();
   const [draft, setDraft] = useState(EMPTY);
   const [clean, setClean] = useState(EMPTY);
@@ -39,7 +35,8 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
   const [newer, setNewer] = useState<string[]>();
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<api.Saved>();
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<() => void>();
+  const [customizing, setCustomizing] = useState(false);
   const operation = useRef(crypto.randomUUID() as string);
   const busy = useRef(false);
   const nameField = useRef<HTMLInputElement>(null);
@@ -55,7 +52,7 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
     setError(undefined);
     api.getWorkspace(workspaceId).then(
       (w) => {
-        const loaded = { ...EMPTY, name: w.name, note: w.note, icon: w.icon };
+        const loaded = { ...EMPTY, name: w.name, note: w.note, icon: w.icon, image: w.image, banner: w.banner };
         setBase(w);
         setDraft(loaded);
         setClean(loaded);
@@ -82,25 +79,21 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
       () => finish("failed"),
     );
   }, []);
-  useEffect(look, [look]);
+  // Browser bisa baru terhubung selagi layar ini tertutup layar lain.
+  useEffect(() => {
+    if (shown) look();
+  }, [look, shown]);
 
   const dirty = !saved && JSON.stringify(draft) !== JSON.stringify(clean);
-  const mayClose = useRef<() => boolean>(() => true);
-  mayClose.current = () => {
-    if (dirty) setAsking(true);
-    return !dirty;
-  };
   useEffect(() => {
-    const stop = api.onCloseRequest(() => mayClose.current());
-    const back = (event: Event) => {
-      if (!mayClose.current()) event.preventDefault();
-    };
-    addEventListener(BACK, back);
-    return () => {
-      removeEventListener(BACK, back);
-      void stop.then((f) => f());
-    };
-  }, []);
+    setGuard((proceed) => {
+      if (dirty) setAsking(() => proceed);
+      return !dirty;
+    });
+    void api.setEditing(dirty);
+    return () => setGuard();
+  }, [dirty]);
+  useEffect(() => () => void api.setEditing(false), []);
 
   const old = base?.items ?? [];
   const kept = old.filter((i) => !draft.removed.includes(i.id));
@@ -163,7 +156,7 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
     setSaving(true);
     setError(undefined);
     try {
-      const { name, note, icon } = draft;
+      const { name, note, icon, image, banner } = draft;
       setSaved(
         await api.commitWorkspace({
           operationId: operation.current,
@@ -173,6 +166,7 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
           icon,
           keepItemIds: kept.map((i) => i.id),
           candidateIds: chosen.map((i) => i.id),
+          ...((image !== clean.image || banner !== clean.banner) && { look: { image, banner } }),
         }),
       );
     } catch (e) {
@@ -203,28 +197,25 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
       ]);
       operation.current = crypto.randomUUID();
       setDraft({ ...draft, name: take("name"), note: take("note"), icon: draft.icon === base.icon ? latest.icon : draft.icon });
-      setClean({ ...EMPTY, name: latest.name, note: latest.note, icon: latest.icon });
+      setClean({ ...EMPTY, name: latest.name, note: latest.note, icon: latest.icon, image: clean.image, banner: clean.banner });
       setBase(latest);
       setError(undefined);
     } catch (e) {
       setError(e as api.CommandError);
     }
-  }, [base, draft]);
+  }, [base, draft, clean]);
 
   if (saved)
     return (
       <div className="window">
-        <main className="body done" role="status">
+        <div className="body done" role="status">
           <Fox pose="tas" width={220} />
           <h2>{plural(saved.itemCount, "{n} item saved. All your windows are still open.", "{n} items saved. All your windows are still open.")}</h2>
           <p className="note">{t("Stowy saved the locations. Save any document changes in their own apps.")}</p>
-        </main>
+        </div>
         <footer className="foot">
-          <button className="button" onClick={() => api.openWindow("collection").then(api.closeWindow)}>
-            {t("View collection")}
-          </button>
-          <button className="button primary" autoFocus onClick={() => api.closeWindow()}>
-            {t("Done")}
+          <button className="button primary" autoFocus onClick={() => go({ page: "detail", workspace: saved.id })}>
+            {t("View session")}
           </button>
         </footer>
       </div>
@@ -235,7 +226,7 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
   if (workspaceId && !base)
     return (
       <div className="window">
-        <main className="body">
+        <div className="body">
           {code && (
             <div className="notice danger" role="alert">
               <span className="grow">{message(code)}</span>
@@ -244,7 +235,7 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
               </button>
             </div>
           )}
-        </main>
+        </div>
       </div>
     );
 
@@ -256,51 +247,46 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
         void save();
       }}
     >
-      <header className="head editor-head">
-        <h2>{workspaceId ? t("Update workspace") : t("Save session")}</h2>
-        <div className="peek">
-          <Fox pose="dokumen" width={200} />
-        </div>
+      <header className="page-head">
+        {workspaceId && (
+          <button type="button" className="back" onClick={back}>
+            <Icon name="arrow_left" size={16} />
+            {t("Back")}
+          </button>
+        )}
+        <h1>{workspaceId ? t("Edit session") : t("Save session")}</h1>
       </header>
-      <main className="body stack-m">
-        <div className="row wrap">
-          <label className="grow name-field">
-            <span className="sr">{t("Workspace name")}</span>
+      <div className="body editor">
+        <div className="editor-about stack-m">
+          <div className="row">
+            <SessionIcon icon={draft.icon} image={draft.image} size={64} />
+            <button type="button" className="button small" onClick={() => setCustomizing(true)}>
+              {t("Change icon and banner")}
+            </button>
+          </div>
+          <label className="stack">
+            {t("Name")}
             <input
               ref={nameField}
               className="field"
-              placeholder={t("Workspace name")}
+              placeholder={t("For example, Thesis or Client work")}
               value={draft.name}
               aria-invalid={code?.startsWith("NAME") || undefined}
               onChange={(e) => change({ name: e.target.value })}
             />
           </label>
-          <fieldset className="icons">
-            <legend className="sr">{t("Icon")}</legend>
-            {ICONS.map(([icon, label]) => (
-              <label key={icon} className="bag" title={t(label)}>
-                <input
-                  className="sr"
-                  type="radio"
-                  name="icon"
-                  aria-label={t(label)}
-                  checked={draft.icon === icon}
-                  onChange={() => change({ icon })}
-                />
-                <Icon name={`${icon}-filled`} size={24} />
-              </label>
-            ))}
-          </fieldset>
+          <label className="stack">
+            {t("Note")}
+            <textarea
+              className="field"
+              placeholder={t("Where do you want to pick up?")}
+              value={draft.note}
+              onChange={(e) => change({ note: e.target.value })}
+            />
+          </label>
+          <p className="note">{t("Stowy saves locations. Your original files aren't moved or copied.")}</p>
         </div>
-        <label className="stack">
-          {t("Note")}
-          <textarea
-            className="field"
-            placeholder={t("Where do you want to pick up?")}
-            value={draft.note}
-            onChange={(e) => change({ note: e.target.value })}
-          />
-        </label>
+        <div className="editor-items stack-m">
         <Group
           title={t("Open now")}
           count={t("{n} of {total} selected", { n: picked(apps).length, total: apps.length })}
@@ -342,7 +328,7 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
         {!linked && (
           <div className="row wrap">
             <p className="note grow">{t("Connect your browser to choose tabs one by one.")}</p>
-            <button type="button" className="button small" onClick={() => api.openWindow("settings")}>
+            <button type="button" className="button small" onClick={() => goOver({ page: "browser" })}>
               {t("Connect browser")}
             </button>
           </div>
@@ -422,15 +408,15 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
             ))}
           </Group>
         )}
-        {!base && <p className="note">{t("Stowy saves locations. Your original files aren't moved or copied.")}</p>}
-      </main>
+        </div>
+      </div>
       <footer className="foot">
         {code && (
           <div className="notice danger grow" role="alert">
             <span className="grow">{message(code)}</span>
             {code === "NAME_TAKEN" && error?.detail && (
               <>
-                <button type="button" className="button small" onClick={() => api.openWindow("editor", error.detail!)}>
+                <button type="button" className="button small" onClick={() => go({ page: "editor", workspace: error.detail! })}>
                   {t("Open")}
                 </button>
                 <button type="button" className="button small" onClick={() => nameField.current?.focus()}>
@@ -445,7 +431,7 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
             )}
           </div>
         )}
-        <button type="button" className="button" onClick={() => mayClose.current() && api.closeWindow()}>
+        <button type="button" className="button" onClick={back}>
           {t("Cancel")}
         </button>
         <button className="button primary" aria-busy={saving}>
@@ -456,13 +442,23 @@ export function Editor({ workspaceId }: { workspaceId?: string }) {
               : t("Save")}
         </button>
       </footer>
-      <Dialog open={asking} title={t("Discard these changes?")} onCancel={() => setAsking(false)}>
-        <p>{t("Changes in this window haven't been saved. Your original files aren't affected.")}</p>
+      {customizing && (
+        <Customize
+          value={draft}
+          onCancel={() => setCustomizing(false)}
+          onSave={({ icon, image, banner }) => {
+            setCustomizing(false);
+            change({ icon, image, banner });
+          }}
+        />
+      )}
+      <Dialog open={!!asking} title={t("Discard these changes?")} onCancel={() => setAsking(undefined)}>
+        <p>{t("This session hasn't been saved. Your original files aren't affected.")}</p>
         <div className="row wrap">
-          <button type="button" className="button primary" onClick={() => setAsking(false)}>
+          <button type="button" className="button primary" onClick={() => setAsking(undefined)}>
             {t("Keep editing")}
           </button>
-          <button type="button" className="button danger" onClick={() => api.closeWindow()}>
+          <button type="button" className="button danger" onClick={asking}>
             {t("Discard draft")}
           </button>
         </div>

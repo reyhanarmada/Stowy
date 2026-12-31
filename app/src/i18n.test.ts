@@ -17,7 +17,7 @@ it("membedakan tunggal dan jamak", () => {
 });
 
 it("tidak mengisi ulang nama pengguna yang memuat kurung kurawal", () => {
-  expect(t("Remove {name} from {workspace}?", { name: "{workspace}", workspace: "Riset" })).toBe("Remove {workspace} from Riset?");
+  expect(t("Remove {name} from {session}?", { name: "{session}", session: "Riset" })).toBe("Remove {session} from Riset?");
 });
 
 it("setiap terjemahan memuat isian yang sama", () => {

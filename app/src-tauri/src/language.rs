@@ -1,6 +1,6 @@
-//! Bahasa untuk teks milik Windows: menu tray, judul jendela, dan dialog. Teks halaman ada di app/src/i18n.ts.
+//! Bahasa untuk teks milik Windows: menu tray dan dialog. Teks halaman ada di app/src/i18n.ts.
 use crate::commands::AppState;
-use crate::{tray_menu, windows_ui, TRAY};
+use crate::{tray_menu, TRAY};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -28,13 +28,10 @@ impl Language {
             Self::Id => id,
         }
     }
-    /// Mengganti menu, judul, dan isi jendela yang sedang terbuka.
+    /// Mengganti menu dan isi jendela yang sedang terbuka.
     pub fn apply(self, app: &AppHandle) -> tauri::Result<()> {
         if let Some(tray) = app.tray_by_id(TRAY) {
             tray.set_menu(Some(tray_menu(app, self)?))?;
-        }
-        for (label, window) in app.webview_windows() {
-            window.set_title(windows_ui::title(&label, self))?;
         }
         app.emit("language", self)
     }
@@ -52,14 +49,5 @@ mod tests {
         assert_eq!(stored, "\"id\"");
         assert_eq!(Language::load(Some(stored)), Language::Id);
     }
-
-    #[test]
-    fn titles_follow_the_window_label() {
-        let title = |label| windows_ui::title(label, Language::En);
-        assert_eq!(title("editor"), "Save session");
-        assert_eq!(title("editor-5f0c"), "Update workspace");
-        assert_eq!(title("result-5f0c-77aa"), "Resume results");
-        assert_eq!(title("panel"), "Stowy");
-        assert_eq!(windows_ui::title("settings", Language::Id), "Pengaturan Stowy");
-    }
 }
+

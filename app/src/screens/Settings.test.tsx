@@ -9,14 +9,6 @@ import { Settings } from "./Settings";
 vi.mock("../api");
 vi.mock("../update", async (original) => ({ ...(await original<typeof import("../update")>()), latestVersion: vi.fn() }));
 
-const chrome = (more: Partial<api.Chrome> = {}): api.Chrome => ({
-  enabled: false,
-  outdated: false,
-  browsers: [],
-  folder: "C:\\Stowy\\extension",
-  ...more,
-});
-
 beforeEach(() => {
   vi.mocked(api.getShortcut).mockResolvedValue({ value: "ctrl+alt+space", registered: true });
   vi.mocked(api.setShortcut).mockResolvedValue();
@@ -24,9 +16,6 @@ beforeEach(() => {
   vi.mocked(api.setLanguage).mockResolvedValue();
   vi.mocked(api.getTheme).mockResolvedValue("system");
   vi.mocked(api.setTheme).mockResolvedValue();
-  vi.mocked(api.getChrome).mockResolvedValue(chrome());
-  vi.mocked(api.setChrome).mockResolvedValue();
-  vi.mocked(api.openFeedback).mockResolvedValue();
   vi.mocked(latestVersion).mockReset();
   vi.mocked(api.getAppInfo).mockResolvedValue({ version: "0.1.0-alpha.1", windows: "10.0.26300" });
 });
@@ -88,14 +77,6 @@ it("menjelaskan bahwa perintah aplikasi lain bisa terambil alih", async () => {
   expect(screen.getByText(/The same command won't work in other apps\./)).toBeTruthy();
 });
 
-it("menampilkan versi dan membuka formulir bug atau saran", async () => {
-  await opened();
-  await screen.findByText(/0\.1\.0-alpha\.1/);
-  await click("Report a bug");
-  await click("Suggest an idea");
-  expect(vi.mocked(api.openFeedback).mock.calls).toEqual([["bug"], ["idea"]]);
-});
-
 it("mengganti tema, dan pilihannya tidak berubah bila gagal disimpan", async () => {
   await opened();
   const pressed = () => screen.getByRole("group", { name: "Theme" }).querySelector("[aria-pressed=true]")?.textContent;
@@ -107,33 +88,6 @@ it("mengganti tema, dan pilihannya tidak berubah bila gagal disimpan", async () 
   await click("Dark");
   expect(pressed()).toBe("Light");
   await screen.findByText(/Your local data can't be read/);
-});
-
-it("menghubungkan browser dan menunjukkan folder ekstensinya", async () => {
-  await opened();
-  expect(screen.queryByText("C:\\Stowy\\extension")).toBeNull();
-  vi.mocked(api.getChrome).mockResolvedValue(chrome({ enabled: true }));
-  await click("Connect browser");
-  expect(api.setChrome).toHaveBeenLastCalledWith(true);
-  await screen.findByText("C:\\Stowy\\extension");
-  expect(screen.getByText(/Waiting for the Stowy extension/)).toBeTruthy();
-});
-
-it("menampilkan browser yang tersambung dan bisa memutuskannya", async () => {
-  vi.mocked(api.getChrome).mockResolvedValue(chrome({ enabled: true, browsers: ["Helium"] }));
-  await opened();
-  await screen.findByText("Connected: Helium");
-  await click("Disconnect");
-  expect(api.setChrome).toHaveBeenLastCalledWith(false);
-});
-
-it("menjelaskan versi ekstensi yang tidak cocok dan sambungan yang gagal", async () => {
-  vi.mocked(api.getChrome).mockResolvedValue(chrome({ enabled: true, outdated: true }));
-  vi.mocked(api.setChrome).mockRejectedValue({ code: "CHROME_FAILED" });
-  await opened();
-  await screen.findByText(/are on different versions/);
-  await click("Disconnect");
-  await screen.findByText(/The browser connection couldn't be set up/);
 });
 
 it.each(["{Control>}c{/Control}", "{Control>}v{/Control}", "{Alt>}[F4]{/Alt}"])("menolak kombinasi umum %s", async (keys) => {

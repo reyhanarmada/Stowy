@@ -32,6 +32,8 @@ async function normalWindows() {
 }
 
 const isBlank = (url) => /^(about:blank|[a-z-]+:\/\/(newtab|new-tab-page)\/?)$/i.test(url ?? "");
+/** Hanya merapikan tampilan. Kegagalannya tidak boleh menghapus hasil tab yang sudah terbuka. */
+const bringForward = (windowId) => chrome.windows.update(windowId, { focused: true }).catch(() => {});
 const outcomeOf = (work) => work.then(() => "opened", () => "failed");
 
 /** Di jendela `near`, atau di jendela yang hanya berisi tab kosong `blank`, atau di jendela baru. */
@@ -51,20 +53,31 @@ async function openTabs(urls, near, blank) {
     const now = await chrome.tabs.get(blank.id).catch(() => undefined);
     if (isBlank(now && addressOf(now))) await chrome.tabs.remove(blank.id).catch(() => {});
   }
-  await chrome.windows.update(windowId, { focused: true });
+  await bringForward(windowId);
   return outcomes;
+}
+
+/** Logo situs dari simpanan browser, jadi tidak ada permintaan ke internet. */
+async function iconOf(tab) {
+  if (!tab.favIconUrl) return undefined;
+  const query = new URLSearchParams({ pageUrl: addressOf(tab), size: "32" });
+  try {
+    const answer = await fetch(chrome.runtime.getURL(`/_favicon/?${query}`));
+    const bytes = new Uint8Array(await answer.arrayBuffer());
+    return `data:image/png;base64,${btoa(String.fromCharCode(...bytes))}`;
+  } catch {
+    return undefined;
+  }
 }
 
 const answers = {
   hello: async () => ({ protocol: PROTOCOL, profile: await profileId() }),
 
-  tabs: async () => ({
-    tabs: (await normalWindows()).flatMap((w) =>
-      w.tabs
-        .filter((t) => isWeb(addressOf(t)))
-        .map((t) => ({ url: addressOf(t), title: (t.title ?? "").slice(0, 300), window: w.id })),
-    ),
-  }),
+  tabs: async () => {
+    const tabs = (await normalWindows()).flatMap((w) => w.tabs.filter((t) => isWeb(addressOf(t))));
+    const read = async (t) => ({ url: addressOf(t), title: (t.title ?? "").slice(0, 300), window: t.windowId, icon: await iconOf(t) });
+    return { tabs: await Promise.all(tabs.map(read)) };
+  },
 
   // Tab yang sudah terbuka dipakai lagi di tempatnya. Tidak ada tab yang dipindah, dan hanya tab kosong yang ditutup.
   // `beside` berisi alamat tab lain dari jendela asal yang sama, yang tidak ikut diminta.
@@ -93,8 +106,8 @@ const answers = {
       results.push(...fresh.map(({ item }, n) => ({ item, outcome: outcomes[n] })));
     }
     if (first && !created) {
-      await chrome.tabs.update(first.id, { active: true });
-      await chrome.windows.update(first.windowId, { focused: true });
+      await chrome.tabs.update(first.id, { active: true }).catch(() => {});
+      await bringForward(first.windowId);
     }
     return { results };
   },

@@ -1,8 +1,8 @@
 //! Perintah yang boleh dipanggil UI. UI hanya mengirim ID dan teks, tidak pernah lokasi file.
 use crate::feedback::{self, FeedbackKind};
-use crate::opener::{shell_open, WindowsOpener};
+use crate::opener::{find_vscode, shell_open, WindowsOpener};
 use crate::shortcut::Shortcut;
-use crate::{chrome, open_items, panel, update, windows_probe, windows_ui, GlobalShortcuts};
+use crate::{chrome, icons, open_items, panel, update, windows_probe, windows_ui, GlobalShortcuts};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -10,7 +10,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use stowy_core::model::{IconKey, ItemDraft, ItemKind, Workspace, WorkspaceDraft};
+use stowy_core::model::{IconKey, Item, ItemDraft, ItemKind, Look, Workspace, WorkspaceDraft};
 use stowy_core::resume::{run, ItemResult};
 use stowy_core::store::{Interrupted, Saved, Store, StoreError};
 use stowy_core::target::{classify, key, merge, TargetError};
@@ -34,8 +34,10 @@ pub struct AppState {
     pub running: Mutex<HashMap<Uuid, Arc<AtomicBool>>>,
     pub interrupted: Mutex<Vec<Interrupted>>,
     pub shortcut: Mutex<Shortcut>,
-    /// Jendela yang membuka tiap jendela, untuk tombol Kembali.
-    pub origins: Mutex<HashMap<String, String>>,
+    /// Ikon yang sudah pernah dicari selama Stowy berjalan, menurut lokasinya. None berarti tidak ada ikonnya.
+    pub icons: Mutex<HashMap<String, Option<String>>>,
+    /// Ada draf yang belum disimpan.
+    pub editing: AtomicBool,
 }
 
 impl AppState {
@@ -44,6 +46,44 @@ impl AppState {
             Ok(store) => Ok(f(store)?),
             Err(e) => Err(e.clone().into()),
         }
+    }
+
+    /// Ikon asli sebuah item. Logo situs hanya datang dari browser, jadi tab tanpa logo memakai ikon browsernya.
+    fn icon(&self, kind: ItemKind, locator: &str, opener: Option<&str>) -> Option<String> {
+        // Folder yang sama bisa disimpan sebagai proyek, yang ikonnya berbeda.
+        let key = if kind == ItemKind::Project { format!("project|{locator}") } else { locator.into() };
+        if let Some(known) = self.icons.lock().unwrap().get(&key) {
+            return known.clone();
+        }
+        if kind == ItemKind::Tab {
+            let profile = opener?.split('/').next()?;
+            let browser = self.store(|s| s.setting(&format!("browser:{profile}"))).ok().flatten()?;
+            return self.icon(ItemKind::App, &browser, None);
+        }
+        let vscode = || find_vscode().and_then(|exe| icons::of(exe.to_str()?));
+        let icon = if kind == ItemKind::Project { vscode() } else { None }.or_else(|| icons::of(locator));
+        self.icons.lock().unwrap().insert(key, icon.clone());
+        icon
+    }
+
+    /// Melengkapi ikon yang belum tersimpan. Ikon lama dipertahankan, karena aplikasinya mungkin sudah dicopot.
+    fn fill_icons(&self, w: &Workspace, look: &mut Look) {
+        let before = look.icons.len();
+        look.icons.retain(|id, _| w.items.iter().any(|i| i.id == *id));
+        let dropped = look.icons.len() != before;
+        let missing: Vec<&Item> = w.items.iter().filter(|i| !look.icons.contains_key(&i.id)).collect();
+        let found: Vec<_> =
+            missing.iter().filter_map(|i| Some((i.id, self.icon(i.kind, &i.locator, i.opener_id.as_deref())?))).collect();
+        // Ikon browser hanya pengganti sementara, supaya logo situsnya masih bisa tersimpan nanti.
+        let logos = self.icons.lock().unwrap();
+        let lasting = |id: &Uuid| w.items.iter().any(|i| i.id == *id && (i.kind != ItemKind::Tab || logos.contains_key(&i.locator)));
+        let kept: HashMap<_, _> = look.icons.iter().chain(found.iter().map(|(id, icon)| (id, icon)).filter(|(id, _)| lasting(id)))
+            .map(|(id, icon)| (*id, icon.clone())).collect();
+        drop(logos);
+        if dropped || kept.len() > look.icons.len() {
+            let _ = self.store(|s| s.set_icons(w.id, kept));
+        }
+        look.icons.extend(found);
     }
 }
 
@@ -106,7 +146,13 @@ pub struct Summary {
     revision: u32,
     updated_at: i64,
     counts: Counts,
+    banner: u8,
+    image: Option<String>,
+    /// Beberapa ikon pertama yang berbeda, untuk kartu sesi.
+    icons: Vec<String>,
 }
+
+const CARD_ICONS: usize = 4;
 
 #[derive(Serialize)]
 struct ItemView {
@@ -115,6 +161,7 @@ struct ItemView {
     label: String,
     folder: String,
     address: Option<String>,
+    icon: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -124,7 +171,13 @@ pub struct Detail {
     items: Vec<ItemView>,
 }
 
-fn summary(w: &Workspace) -> Summary {
+fn summary(w: &Workspace, look: &Look) -> Summary {
+    let mut icons: Vec<String> = Vec::new();
+    for icon in w.items.iter().filter_map(|i| look.icons.get(&i.id)) {
+        if icons.len() < CARD_ICONS && !icons.contains(icon) {
+            icons.push(icon.clone());
+        }
+    }
     let count = |kind| w.items.iter().filter(|i| i.kind == kind).count();
     Summary {
         id: w.id,
@@ -142,6 +195,9 @@ fn summary(w: &Workspace) -> Summary {
             app: count(ItemKind::App),
             tab: count(ItemKind::Tab),
         },
+        banner: look.banner,
+        image: look.image.clone(),
+        icons,
     }
 }
 
@@ -157,26 +213,35 @@ fn view(id: Uuid, kind: ItemKind, label: &str, locator: &str) -> ItemView {
         locator.hash(&mut hash);
         format!("{:016x}", hash.finish())
     });
-    ItemView { id, kind, label: label.into(), folder, address }
+    ItemView { id, kind, label: label.into(), folder, address, icon: None }
 }
 
 #[tauri::command(async)]
 pub fn search(state: State<AppState>, query: String) -> Reply<Vec<Summary>> {
     let all = state.store(|s| s.list())?;
+    let mut looks = state.store(|s| Ok(s.looks()))?;
     let by_id: HashMap<_, _> = all.iter().map(|w| (w.id, w)).collect();
-    Ok(stowy_core::search::search(&all, &query).iter().map(|id| summary(by_id[id])).collect())
+    let found = stowy_core::search::search(&all, &query);
+    Ok(found.iter().map(|id| summary(by_id[id], &looks.remove(id).unwrap_or_default())).collect())
 }
 
 #[tauri::command(async)]
 pub fn list_workspaces(state: State<AppState>) -> Reply<Vec<Summary>> {
-    Ok(state.store(|s| s.list())?.iter().map(summary).collect())
+    let (all, mut looks) = state.store(|s| Ok((s.list()?, s.looks())))?;
+    let view = |w: &Workspace| {
+        let mut look = looks.remove(&w.id).unwrap_or_default();
+        state.fill_icons(w, &mut look);
+        summary(w, &look)
+    };
+    Ok(all.iter().map(view).collect())
 }
 
 #[tauri::command(async)]
 pub fn get_workspace(state: State<AppState>, id: Uuid) -> Reply<Detail> {
-    let w = state.store(|s| s.get(id))?;
-    let items = w.items.iter().map(|i| view(i.id, i.kind, &i.label, &i.locator)).collect();
-    Ok(Detail { summary: summary(&w), items })
+    let (w, mut look) = state.store(|s| Ok((s.get(id)?, s.look(id))))?;
+    state.fill_icons(&w, &mut look);
+    let item = |i: &Item| ItemView { icon: look.icons.get(&i.id).cloned(), ..view(i.id, i.kind, &i.label, &i.locator) };
+    Ok(Detail { summary: summary(&w, &look), items: w.items.iter().map(item).collect() })
 }
 
 #[derive(Deserialize, Clone, Copy, PartialEq)]
@@ -240,9 +305,17 @@ pub async fn scan_open(window: WebviewWindow) -> Reply<Scan> {
         sources.windows.retain(|w| !browsers.iter().any(|b| windows_probe::same_path(b, &w.exe)));
         let found = open_items::list(&sources, &windows_probe::default_app);
         let state = window.state::<AppState>();
+        for tab in &tabs {
+            if let Some(icon) = &tab.icon {
+                state.icons.lock().unwrap().insert(tab.draft.locator.clone(), Some(icon.clone()));
+            }
+        }
         let mut all = state.candidates.lock().unwrap();
         let mine = all.entry(window.label().into()).or_default();
-        let mut view = |draft, app, guess, window, cleaned| OpenView { item: remember(mine, draft), app, guess, window, cleaned };
+        let mut view = |draft: ItemDraft, app, guess, window, cleaned| {
+            let icon = state.icon(draft.kind, &draft.locator, draft.opener_id.as_deref());
+            OpenView { item: ItemView { icon, ..remember(mine, draft) }, app, guess, window, cleaned }
+        };
         let mut items: Vec<_> = found.into_iter().map(|f| view(f.draft, f.app, f.guess, None, false)).collect();
         items.extend(tabs.into_iter().map(|t| view(t.draft, t.browser, false, Some(t.window), t.cleaned)));
         Scan { items, incomplete, linked: !chrome::status().browsers.is_empty() }
@@ -266,7 +339,10 @@ pub async fn pick_items(window: WebviewWindow, kind: PickKind) -> Reply<Picked> 
         let mine = all.entry(window.label().into()).or_default();
         for path in paths.unwrap_or_default().into_iter().filter_map(|p| p.into_path().ok()) {
             match classify(&path, kind == PickKind::Project) {
-                Ok(draft) => picked.added.push(remember(mine, draft)),
+                Ok(draft) => {
+                    let icon = state.icon(draft.kind, &draft.locator, None);
+                    picked.added.push(ItemView { icon, ..remember(mine, draft) });
+                }
                 Err(e) => picked.rejected.push(Rejected {
                     label: path.file_name().unwrap_or(path.as_os_str()).to_string_lossy().into_owned(),
                     code: match e {
@@ -294,6 +370,33 @@ pub struct CommitInput {
     icon: IconKey,
     keep_item_ids: Vec<Uuid>,
     candidate_ids: Vec<Uuid>,
+    /// Tampilan yang dipilih pengguna. None berarti tampilannya tidak diubah.
+    look: Option<LookInput>,
+}
+
+#[derive(Deserialize, Clone)]
+pub struct LookInput {
+    /// None berarti memakai banner gilirannya.
+    banner: Option<u8>,
+    image: Option<String>,
+}
+
+const IMAGE_LIMIT: usize = 400_000;
+
+fn customize(store: &mut Store, id: Uuid, icon: IconKey, look: LookInput) -> Reply<()> {
+    if look.image.as_deref().is_some_and(|url| !icons::is_image(url, IMAGE_LIMIT)) {
+        return Err(fail("IMAGE_INVALID"));
+    }
+    let banner = look.banner.unwrap_or_else(|| store.look(id).banner);
+    Ok(store.customize(id, icon, banner, look.image)?)
+}
+
+#[tauri::command(async)]
+pub fn customize_workspace(state: State<AppState>, id: Uuid, icon: IconKey, look: LookInput) -> Reply<()> {
+    match &mut *state.store.lock().unwrap() {
+        Ok(store) => customize(store, id, icon, look),
+        Err(e) => Err(e.clone().into()),
+    }
 }
 
 fn commit(store: &mut Store, candidates: &Candidates, input: CommitInput) -> Reply<Saved> {
@@ -317,19 +420,29 @@ fn commit(store: &mut Store, candidates: &Candidates, input: CommitInput) -> Rep
         items.push(candidates.get(id).cloned().ok_or_else(|| fail("UNKNOWN_CANDIDATE"))?);
     }
     let draft = WorkspaceDraft { name: input.name, note: input.note, icon: input.icon, items: merge(items) };
-    Ok(match input.workspace_id {
+    let saved = match input.workspace_id {
         Some(id) => store.update(input.operation_id, id, base, draft)?,
         None => store.create(input.operation_id, draft)?,
-    })
+    };
+    // Operasi yang sama boleh diulang, jadi tampilan yang gagal ditulis bisa dicoba lagi tanpa menyimpan dua kali.
+    if let Some(look) = input.look {
+        customize(store, saved.id, input.icon, look)?;
+    }
+    Ok(saved)
 }
 
 #[tauri::command(async)]
 pub fn commit_workspace(window: WebviewWindow, state: State<AppState>, input: CommitInput) -> Reply<Saved> {
     let mine = state.candidates.lock().unwrap().get(window.label()).cloned().unwrap_or_default();
-    match &mut *state.store.lock().unwrap() {
-        Ok(store) => commit(store, &mine, input),
-        Err(e) => Err(e.clone().into()),
+    let saved = match &mut *state.store.lock().unwrap() {
+        Ok(store) => commit(store, &mine, input)?,
+        Err(e) => return Err(e.clone().into()),
+    };
+    // Logo situs hanya ada di ingatan, jadi simpan sekarang.
+    if let Ok((w, mut look)) = state.store(|s| Ok((s.get(saved.id)?, s.look(saved.id)))) {
+        state.fill_icons(&w, &mut look);
     }
+    Ok(saved)
 }
 
 #[derive(Deserialize)]
@@ -413,7 +526,14 @@ pub struct RelinkInput {
 pub fn relink(window: WebviewWindow, state: State<AppState>, input: RelinkInput) -> Reply<Saved> {
     let found = state.candidates.lock().unwrap().get(window.label()).and_then(|c| c.get(&input.candidate_id)).cloned();
     let new = found.ok_or_else(|| fail("UNKNOWN_CANDIDATE"))?;
-    state.store(|s| s.relink(input.operation_id, input.workspace_id, input.revision, input.item_id, new))
+    state.store(|s| {
+        let saved = s.relink(input.operation_id, input.workspace_id, input.revision, input.item_id, new)?;
+        // Ikon lokasi lama dibuang, lalu diganti saat sesinya dibaca lagi.
+        let mut icons = s.look(input.workspace_id).icons;
+        icons.remove(&input.item_id);
+        let _ = s.set_icons(input.workspace_id, icons);
+        Ok(saved)
+    })
 }
 
 #[tauri::command(async)]
@@ -581,7 +701,7 @@ pub fn open_releases() -> Reply<()> {
 
 #[tauri::command]
 pub async fn open_window(
-    window: WebviewWindow,
+    app: AppHandle,
     state: State<'_, AppState>,
     screen: windows_ui::Screen,
     workspace_id: Option<Uuid>,
@@ -590,13 +710,13 @@ pub async fn open_window(
     if let Some(op) = operation_id {
         state.interrupted.lock().unwrap().retain(|i| i.operation_id != op);
     }
-    windows_ui::open(window.app_handle(), screen, workspace_id, operation_id, Some(window.label()))
-        .map_err(|_| fail("WINDOW_FAILED"))
+    windows_ui::open(&app, screen, workspace_id, operation_id).map_err(|_| fail("WINDOW_FAILED"))
 }
 
+/// Keluar dan pembaruan perlu tahu bila ada draf yang belum disimpan.
 #[tauri::command(async)]
-pub fn go_back(window: WebviewWindow) -> Reply<()> {
-    windows_ui::back(&window).map_err(|_| fail("WINDOW_FAILED"))
+pub fn set_editing(state: State<AppState>, on: bool) {
+    state.editing.store(on, SeqCst);
 }
 
 #[tauri::command(async)]
@@ -631,6 +751,7 @@ mod tests {
             icon: IconKey::Briefcase,
             keep_item_ids: vec![],
             candidate_ids: candidates,
+            look: None,
         }
     }
 
@@ -693,6 +814,21 @@ mod tests {
         assert_eq!((next.revision, next.item_count), (2, 2));
         assert_eq!(store.get(first.id).unwrap().items[0].id, kept.id);
         assert_eq!(commit(&mut store, &candidates, update()).unwrap_err().code, "E10");
+    }
+
+    #[test]
+    fn chosen_look_is_saved_with_the_session() {
+        let (_d, mut store) = temp_store();
+        let candidates = HashMap::from([candidate("a.docx")]);
+        let ids: Vec<_> = candidates.keys().copied().collect();
+        let look = |image: &str| Some(LookInput { banner: None, image: Some(image.into()) });
+        let good = "data:image/webp;base64,UklGRg==";
+        let new = CommitInput { look: look(good), ..input(ids.clone()) };
+        let saved = commit(&mut store, &candidates, new).unwrap();
+        assert_eq!(store.look(saved.id).image.as_deref(), Some(good));
+        let bad = LookInput { banner: Some(4), image: Some("https://a.id/x.png".into()) };
+        assert_eq!(customize(&mut store, saved.id, IconKey::Folder, bad).unwrap_err().code, "IMAGE_INVALID");
+        assert_eq!(store.look(saved.id).image.as_deref(), Some(good));
     }
 
     #[test]

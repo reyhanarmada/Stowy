@@ -1,6 +1,6 @@
 # Stowy · Product Requirements Document
 
-**Versi 1.17 · 31 Desember 2026 · Usulan rilis pertama untuk Windows 11 x64**  
+**Versi 1.18 · 31 Desember 2026 · Usulan rilis pertama untuk Windows 11 x64**  
 Pemilik keputusan produk: pengelola proyek. Pembaca: desain, engineering, QA, kontributor open source. Dokumen ini mendefinisikan produk yang akan dibuat. Angka keberhasilan dan performa masih berupa sasaran.
 
 [Spesifikasi fungsional](FRD.md) · [Panduan desain](design.md)
@@ -109,7 +109,7 @@ Jumlah yang disimpan **8 item**. Catatan “Lanjutkan diagram aktivitas dari alu
 | P05 | P0 | Simpan dan perbarui | Transaksi lokal, catatan, tambah atau hapus anggota secara eksplisit. |
 | P06 | P0 | Simpan & tutup dengan tinjauan | Hanya menutup target yang identitas dan kondisinya memenuhi syarat. |
 | P07 | P0 | Lanjutkan dan perbaiki | Pemulihan bertahap, deteksi item terbuka, pilihan saat beberapa tab cocok, tata letak, coba lagi. |
-| P08 | P0 | Koleksi pribadi | Detail, ubah nama, favorit, arsip, pulihkan, hapus referensi. |
+| P08 | P0 | Koleksi pribadi | Detail, ubah nama, ikon dan banner, favorit, arsip, pulihkan, hapus referensi. |
 | P09 | P0 | Pengaturan dan aksesibilitas | Bahasa Inggris (awal) dan Indonesia, sistem/terang/gelap, kaca adaptif, gerak minimal, izin, hapus data lokal. |
 | P10 | P0 | Interupsi dan akuntabilitas | Ringkasan per item, batal aman, pemulihan setelah aplikasi berhenti mendadak. |
 | P14 | P0 | Kirim masukan | Menu Laporkan bug dan Beri saran membuka formulir GitHub Issues di browser. Hanya versi Stowy dan Windows yang terisi. Pengguna meninjau dan mengirim sendiri. |
@@ -218,6 +218,7 @@ Jika ada konflik, keselamatan data dan batas izin pada FRD mengalahkan contoh vi
 
 | Versi | Perubahan | Alasan |
 |---|---|---|
+| 1.18 | Semua layar selain panel cepat menjadi satu jendela dengan navbar. Ikon aplikasi asli dari Windows, logo situs dari browser, gambar sesi pilihan pengguna, dan 10 banner rubah. Istilah "ruang kerja" di antarmuka menjadi "sesi". FRD 1.14 dan desain 1.3 mengikuti | Pengguna merasa terlalu banyak jendela dan tombol pindah, dan maskotnya monoton |
 | 1.17 | Bahan pengajuan Chrome Web Store dan halaman kebijakan privasi. Stowy harus mengenali ID dari toko sebelum ekstensi diajukan | Memasang ekstensi secara manual paling menyulitkan pengguna baru |
 | 1.16 | Periksa pembaruan dan Perbarui sekarang, hanya menghubungi GitHub saat diklik. Kunci penanda tangan disimpan pemilik proyek di luar repo. FRD 1.13 mengikuti | Penguji publik perlu tahu ada versi yang sudah diperbaiki |
 | 1.15 | Sesi lama tetap bisa membuka tab setelah ekstensi dipasang ulang. FRD 1.12 mengikuti | Pengguna memasang ulang ekstensi, lalu semua tab lama gagal |

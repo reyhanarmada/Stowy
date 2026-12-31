@@ -1,5 +1,6 @@
 //! Sambungan ke ekstensi browser. Browser menjalankan stowy.exe sebagai jembatan, dan jembatan itu tersambung ke
 //! Stowy lewat named pipe. Stowy selalu bertanya lebih dulu, dan tiap pertanyaan mendapat tepat satu jawaban.
+use crate::icons::is_image;
 use crate::windows_probe::{parent_exe, process_exe, program_name, same_path};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -35,10 +36,13 @@ pub const EXTENSION_ID: &str = "mdojmdhjgjeindjffednoejcbioccici";
 const PROTOCOL: u64 = 1;
 /// Browser lain berbasis Chromium membaca salah satu dari keduanya.
 const REGISTRY: &[&str] = &[r"Software\Google\Chrome\NativeMessagingHosts", r"Software\Chromium\NativeMessagingHosts"];
+const ICON_LIMIT: usize = 60_000;
 const MAX_FRAME: usize = 8 << 20;
 const ANSWER_LIMIT: Duration = Duration::from_secs(20);
 /// Tepat setelah Windows menyala, browser bisa perlu jauh lebih lama daripada biasanya.
 const LAUNCH_LIMIT: Duration = Duration::from_secs(45);
+/// Jembatan yang putus perlu beberapa detik untuk tersambung lagi.
+const RECHECK_LIMIT: Duration = Duration::from_secs(12);
 const BYE: &[u8] = b"bye";
 
 fn read_frame(from: &mut impl Read) -> io::Result<Vec<u8>> {
@@ -314,6 +318,8 @@ struct RawTab {
     url: String,
     title: String,
     window: i64,
+    #[serde(default)]
+    icon: Option<String>,
 }
 
 pub struct Tab {
@@ -322,6 +328,8 @@ pub struct Tab {
     /// Nomor urut jendelanya, mulai dari 1.
     pub window: usize,
     pub cleaned: bool,
+    /// Logo situsnya, sudah diperiksa.
+    pub icon: Option<String>,
 }
 
 fn to_tabs(raw: Vec<RawTab>, profile: &str, browser: &str) -> Vec<Tab> {
@@ -346,7 +354,7 @@ fn to_tabs(raw: Vec<RawTab>, profile: &str, browser: &str) -> Vec<Tab> {
             windows.push(tab.window);
             windows.len() - 1
         });
-        tabs.push(Tab { draft, browser: browser.into(), window: window + 1, cleaned: address.cleaned });
+        tabs.push(Tab { draft, browser: browser.into(), window: window + 1, cleaned: address.cleaned, icon: tab.icon.filter(|i| is_image(i, ICON_LIMIT)) });
     }
     tabs
 }
@@ -412,6 +420,31 @@ fn beside<'a>(group: &[&Item], saved: &'a [Item]) -> Vec<&'a str> {
     others.map(|s| s.locator.as_str()).collect()
 }
 
+/// Hasil satu tab. `seen` berisi alamat yang terbuka, diperiksa hanya kalau jawabannya hilang.
+fn verdict(item: &Item, answered: Option<&str>, seen: &[String]) -> (Outcome, Option<&'static str>) {
+    match answered {
+        Some("opened") => (Outcome::Opened, None),
+        Some("alreadyOpen") => (Outcome::AlreadyOpen, None),
+        Some(_) => (Outcome::Failed, Some("E08")),
+        None if seen.contains(&item.locator) => (Outcome::Opened, None),
+        // Permintaannya mungkin sudah dijalankan, jadi tidak diulang supaya tabnya tidak terbuka dua kali.
+        None => (Outcome::RequestSent, Some("E09")),
+    }
+}
+
+/// Menunggu browser tersambung lagi, lalu membaca alamat tab yang terbuka.
+fn open_addresses(connected: &dyn Fn() -> Option<Arc<Link>>, cancel: &AtomicBool) -> Vec<String> {
+    let deadline = Instant::now() + RECHECK_LIMIT;
+    while Instant::now() < deadline && !cancel.load(SeqCst) {
+        if let Some(answer) = connected().and_then(|link| link.ask(json!({ "type": "tabs" }))) {
+            let tabs = answer["tabs"].as_array().into_iter().flatten();
+            return tabs.filter_map(|t| t["url"].as_str().map(Into::into)).collect();
+        }
+        std::thread::sleep(Duration::from_millis(300));
+    }
+    Vec::new()
+}
+
 fn launch(connected: &dyn Fn() -> Option<Arc<Link>>, browser: &Path, cancel: &AtomicBool) -> Option<Arc<Link>> {
     let quiet = Stdio::null;
     Command::new(browser).stdin(quiet()).stdout(quiet()).stderr(quiet()).spawn().ok()?;
@@ -464,16 +497,14 @@ pub fn open(
             windows.iter().map(|w| w.iter().map(|i| json!({ "item": i.id, "url": i.locator })).collect()).collect();
         let beside: Vec<_> = windows.iter().map(|w| beside(w, saved)).collect();
         let answer = link.ask(json!({ "type": "open", "windows": question, "beside": beside }));
+        // Melepas pipa yang gagal, supaya jembatannya menyambung lagi.
+        drop(link);
+        let seen = if answer.is_none() { open_addresses(&connected, cancel) } else { Vec::new() };
         for item in members() {
             let id = item.id.to_string();
             let found = answer.as_ref().and_then(|a| a["results"].as_array()?.iter().find(|r| r["item"] == id.as_str()));
-            match found.and_then(|r| r["outcome"].as_str()) {
-                Some("opened") => report(item, Outcome::Opened, None),
-                Some("alreadyOpen") => report(item, Outcome::AlreadyOpen, None),
-                Some(_) => report(item, Outcome::Failed, Some("E08")),
-                // Permintaannya mungkin sudah dijalankan sebelum sambungannya putus.
-                None => report(item, Outcome::RequestSent, Some("E09")),
-            }
+            let (outcome, reason) = verdict(item, found.and_then(|r| r["outcome"].as_str()), &seen);
+            report(item, outcome, reason);
         }
     }
     all
@@ -495,7 +526,7 @@ mod tests {
     #[test]
     fn manifest_key_gives_the_allowed_id() {
         let manifest: Value = serde_json::from_str(include_str!("../../../extension/manifest.json")).unwrap();
-        assert_eq!(manifest["permissions"], json!(["tabs", "nativeMessaging", "storage"]));
+        assert_eq!(manifest["permissions"], json!(["tabs", "favicon", "nativeMessaging", "storage"]));
         assert_eq!(manifest["incognito"], "not_allowed");
         assert_eq!(manifest["version"], extension_version());
         assert!(manifest["key"].is_string());
@@ -512,7 +543,7 @@ mod tests {
     }
 
     fn raw(url: &str, title: &str, window: i64) -> RawTab {
-        RawTab { url: url.into(), title: title.into(), window }
+        RawTab { url: url.into(), title: title.into(), window, icon: Some("https://a.id/logo.png".into()) }
     }
 
     #[test]
@@ -530,6 +561,11 @@ mod tests {
         let got: Vec<_> = tabs.iter().map(|t| (t.draft.label.as_str(), t.window, t.cleaned)).collect();
         assert_eq!(got, [("Satu", 1, false), ("a.id/masuk", 2, true)]);
         assert!(tabs.iter().all(|t| !format!("{:?}", t.draft).contains("RAHASIA")));
+        // Alamat gambar di internet tidak boleh sampai ke halaman Stowy.
+        assert!(tabs.iter().all(|t| t.icon.is_none()));
+        let logo = "data:image/png;base64,AAAA";
+        let own = to_tabs(vec![RawTab { icon: Some(logo.into()), ..raw("https://a.id/", "A", 1) }], "p", "Chrome");
+        assert_eq!(own[0].icon.as_deref(), Some(logo));
     }
 
     #[test]
@@ -558,6 +594,15 @@ mod tests {
         let saved = [item("1", "p/7"), item("2", "q/7"), item("3", "p/9"), item("4", "p/7")];
         assert_eq!(beside(&[&saved[0]], &saved), ["4"]);
         assert!(beside(&[&saved[0], &saved[3]], &saved).is_empty());
+    }
+
+    #[test]
+    fn lost_answers_are_checked_against_the_open_tabs() {
+        let (there, gone) = (item("https://a.id/", "p/1"), item("https://b.id/", "p/1"));
+        let seen = ["https://a.id/".to_string()];
+        assert_eq!(verdict(&there, None, &seen), (Outcome::Opened, None));
+        assert_eq!(verdict(&gone, None, &seen), (Outcome::RequestSent, Some("E09")));
+        assert_eq!(verdict(&there, Some("failed"), &seen), (Outcome::Failed, Some("E08")));
     }
 
     #[test]

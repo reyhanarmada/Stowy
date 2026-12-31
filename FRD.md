@@ -1,6 +1,6 @@
 # Stowy · Functional Requirements Document
 
-**Versi 1.13 · 31 Desember 2026 · Spesifikasi usulan Windows 11 x64**  
+**Versi 1.14 · 31 Desember 2026 · Spesifikasi usulan Windows 11 x64**  
 [PRD dan prioritas](PRD.md) · [Desain dan teks antarmuka](design.md)
 
 Dokumen ini menentukan perilaku yang harus dapat diuji. **Wajib** berlaku untuk P0. Bagian P1 dan P2 berfungsi sebagai kontrak pengembangan setelah rilis pertama. ID `Fxx` dipakai pada isu implementasi, `Txx` untuk tes dan `Sxx` untuk layar.
@@ -54,7 +54,7 @@ Host desktop memvalidasi setiap perintah, memegang akses database dan membuat da
 
 - Installer memasang aplikasi per pengguna. Saat dibuka kedua kali, arahkan fokus ke instans yang sudah berjalan. Jangan membuat tray atau host desktop ganda.
 - Pada penggunaan pertama jelaskan apa yang tersimpan dan batas data dokumen. Sediakan **Hubungkan Chrome**, **Lewati**, pemeriksaan shortcut, dan pilihan mulai saat masuk Windows yang awalnya mati.
-- Menu tray memuat Panel cepat, Simpan sesi, Koleksi, Pengaturan, dan Keluar. Menutup jendela utama mengembalikan aplikasi ke tray selama mode latar aktif. Keluar menghentikan sambungan dan shortcut, tanpa menutup aplikasi lain.
+- Menu tray memuat Panel cepat, Simpan sesi, Sesi, Pengaturan, Kirim masukan, dan Keluar. Menutup jendela utama mengembalikan aplikasi ke tray selama mode latar aktif. Keluar menghentikan sambungan dan shortcut, tanpa menutup aplikasi lain.
 - Jika ada operasi berjalan, jelaskan efek pembatalan sebelum keluar. Selesaikan atau batalkan transaksi aktif secara konsisten.
 
 ### F02 · Panel cepat, pencarian, dan shortcut · S02
@@ -97,7 +97,7 @@ Host desktop memvalidasi setiap perintah, memegang akses database dan membuat da
 1. Pengguna menghubungkan satu profil Chrome biasa. Ekstensi meminta izin `tabs` dan `nativeMessaging` dengan penjelasan yang mudah dibaca. P0 tidak meminta akses isi semua halaman, riwayat, cookie, atau unduhan.
 2. Sambungan dimulai oleh ekstensi. Host Native Messaging hanya memperbolehkan ID ekstensi yang terdaftar. Tampilkan kode pasangan singkat sekali pakai di kedua sisi dan minta pengguna mencocokkannya. Kedaluwarsa setelah 2 menit. Gunakan ID instalasi profil acak, tanpa membaca alamat email.
 3. Saat pemilih dibuka, ambil kandidat tab dari jendela biasa profil terhubung. Kelompokkan per jendela lalu urutkan berdasarkan indeks. Tolak Incognito bahkan bila ekstensi memperoleh akses. Abaikan tab internal, alamat kosong, dan skema selain HTTP(S).
-4. Tampilkan judul, domain, status aktif, dan posisi. Sediakan pilihan per tab, per jendela, dan semua hasil filter. Jangan menyalin favicon dari server pihak ketiga. Item yang tidak dipilih dibuang dari memori kerja saat pemilih ditutup.
+4. Tampilkan judul, domain, status aktif, dan posisi. Sediakan pilihan per tab, per jendela, dan semua hasil filter. Logo situs hanya diambil dari simpanan browser, bukan dari server pihak ketiga. Item yang tidak dipilih dibuang dari memori kerja saat pemilih ditutup.
 5. Simpan URL terpilih yang diizinkan, judul, urutan relatif, dan satu penanda aktif per jendela asal. Bila tab aktif tidak dipilih, gunakan tab terpilih pertama. ID tab, ID jendela Chrome, dan handle Windows hanya berlaku untuk sesi proses berjalan.
 6. Tepat sebelum komit, cek ulang profil, keberadaan dan URL tab. Jika berpindah halaman, minta pengguna memilih kembali, mengabaikan, atau menyimpan URL lama sebagai tautan tanpa izin tutup. Perubahan judul saja tidak mengubah identitas.
 7. Ekstensi terputus tidak menggugurkan item lokal. Tawarkan sambungkan lagi atau simpan subset yang disetujui secara eksplisit. Perbarui tidak menghapus URL lama karena ekstensi hilang.
@@ -109,7 +109,7 @@ Host desktop memvalidasi setiap perintah, memegang akses database dan membuat da
 - Ekstensi yang dihapus lalu dipasang lagi mendapat profil baru. Profil baru menggantikan profil lama di browser yang sama, kecuali profil lama sedang tersambung. Bila profil lama tersambung lagi, tabnya kembali ke sana.
 - Setelah Stowy diperbarui, ekstensi memuat ulang dirinya sekali per versi bila nomor versinya berbeda dari Stowy. **Developer mode** harus tetap menyala, karena tanpa itu browser menonaktifkan ekstensi yang dipasang manual.
 - Ekstensi dipasang manual lewat **Load unpacked** dari folder yang ikut terpasang bersama Stowy. ID-nya tetap karena manifest memuat kunci publik. Browser lain berbasis Chromium didukung bila membaca pendaftaran penghubung milik Chrome atau Chromium.
-- Izin ekstensi bertambah `storage`, hanya untuk ID profil acak.
+- Izin ekstensi bertambah `storage` untuk ID profil acak, dan `favicon` untuk logo situs dari simpanan browser. Host hanya menerima gambar bitmap berupa data URL paling besar 60 KB.
 - Kode pasangan belum ada. Gantinya, browser hanya menerima ID ekstensi Stowy, pipa lokal hanya terbuka untuk akun Windows yang sama, dan kedua ujungnya harus `stowy.exe` yang sama. Lebih dari satu profil boleh tersambung.
 - Penghubung aktif hanya setelah pengguna menekan **Hubungkan browser**. **Putuskan** menghapus pendaftarannya.
 - S03a belum menjadi layar tersendiri. Kunci akses langsung dibuang dari alamat, barisnya diberi peringatan, tidak ikut **Pilih semua**, dan hanya tersimpan bila dicentang sendiri. Alamat dengan kredensial tertanam tidak ditampilkan. Peninjauan parameter lain belum ada.
@@ -224,6 +224,13 @@ Simpan posisi hanya bila **Ingat tata letak** aktif dan target dapat dipetakan k
 | Tindakan simpan | Simpan saja | Tidak mengingat persetujuan menutup tab untuk sesi berikutnya |
 
 Putus koneksi menghentikan akses berikutnya dan membuang data sementara. Jelaskan bahwa referensi tersimpan masih ada. **Hapus semua data lokal** meminta konfirmasi kedua, menghentikan operasi baru, menghapus data, kunci dan pasangan Stowy, lalu kembali ke S01. Jangan menghapus file asli, riwayat browser atau akun Windows. Uninstaller menawarkan pertahankan atau hapus data secara eksplisit.
+
+### F14 · Tampilan sesi dan ikon · S08
+
+- Ikon aplikasi, dokumen, dan folder diminta ke Windows. Isi dokumen atau foto tidak dipakai sebagai cuplikan. Ikonnya disimpan bersama sesi dan dipertahankan walau aplikasinya sudah dicopot.
+- Tab memakai logo situsnya. Tab tanpa logo memakai ikon browsernya, yang tidak ikut disimpan supaya logonya masih bisa terisi nanti.
+- Pengguna dapat memilih satu dari 10 banner, ikon bawaan, atau gambar PNG, JPG, dan WebP. Gambar dipotong menjadi 256 × 256 dan berkas aslinya tidak diubah. Sesi baru mendapat banner bergiliran.
+- Mengganti tampilan tidak menaikkan revisi. Tampilan tersimpan di tabel `look`, disegel seperti isi sesi. Tampilan yang tidak terbaca diganti bawaan dan tidak pernah menahan isi sesi.
 
 ### F13 · Kirim masukan · S09
 
@@ -387,6 +394,8 @@ Gunakan data sintetis PRD. Kecuali dinyatakan lain, bandingkan keanggotaan tersi
 | T32 | Pilih Laporkan bug dan Beri saran, lalu ulangi pada build tanpa alamat repo | Formulir yang benar terbuka dengan versi saja. Tidak ada nama ruang kerja atau lokasi di alamat. Build tanpa repo menjelaskan keadaannya |
 | T33 | Buka Word, Explorer, VS Code, dan aplikasi lain, lalu Simpan sesi. Ulangi setelah satu aplikasi ditutup, lalu copot satu aplikasi dan lanjutkan | Semua tampil dan tidak ada yang tercentang. Pilihan bertahan saat memindai ulang. Aplikasi yang dicopot dilaporkan tanpa menjalankan program lain |
 | T34 | Buka satu item, hapus satu item, lalu coba hapus item terakhir. Ganti tema saat beberapa jendela terbuka | Hanya item itu yang dibuka atau dihapus, file asli tetap ada, item terakhir ditolak. Semua jendela langsung mengikuti tema |
+| T36 | Isi Simpan sesi, lalu pindah lewat navbar, panel cepat, tray, dan tombol tutup. Hubungkan browser dari layar itu | Selalu ditanya sebelum draf dibuang. Menghubungkan browser tidak membuang draf |
+| T37 | Simpan aplikasi, folder, dan tab. Copot aplikasinya, lalu buka lagi sesinya. Buka data dari versi sebelumnya | Ikon tetap tampil. Sesi lama terbaca, mendapat banner, dan ikonnya terisi |
 | T35 | Pasang baru, lalu ganti bahasa saat Simpan sesi berisi draf dan jendela lain terbuka. Mulai ulang Stowy | Awalnya Inggris. Semua jendela dan menu tray berganti, draf tidak hilang, pilihan bertahan setelah mulai ulang |
 
 ### Pemetaan untuk QA
@@ -398,7 +407,7 @@ Gunakan data sintetis PRD. Kecuali dinyatakan lain, bandingkan keanggotaan tersi
 | P05 | F06 | S03, S04, S08 | T08, T16, T17 |
 | P06 | F07 | S05, S06 | T07, T09–T11, T25, T28 |
 | P07 | F08, F09, F10 | S06, S06a, S07 | T12–T15, T19, T30 |
-| P08 | F11 | S08 | T20, T34 |
+| P08 | F11, F14 | S08 | T20, T34, T36, T37 |
 | P09 | F12 | S01–S09 | T21, T22, T26, T35 |
 | P14 | F13 | S09 | T32 |
 | P10 | F06, F07, F10 | S05–S07 | T08, T18, T19, T23, T25 |

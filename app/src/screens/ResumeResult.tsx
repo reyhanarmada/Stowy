@@ -1,10 +1,11 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import * as api from "../api";
 import { Dialog } from "../components/Dialog";
-import { Fox } from "../components/Fox";
+import { Banner } from "../components/Banner";
 import { Icon } from "../components/Icon";
 import { ItemText } from "../components/ItemText";
 import { plural, t, type Text } from "../i18n";
+import { back } from "../nav";
 import { codeOf, message, resultMessage } from "../text";
 
 type Results = Record<string, api.ItemResult>;
@@ -75,7 +76,7 @@ export function ResumeResult({ workspaceId, operationId }: { workspaceId: string
   if (!workspace)
     return (
       <div className="window">
-        <main className="body">{error && <Problem>{message(error)}</Problem>}</main>
+        <div className="body">{error && <Problem>{message(error)}</Problem>}</div>
       </div>
     );
 
@@ -135,16 +136,19 @@ export function ResumeResult({ workspaceId, operationId }: { workspaceId: string
 
   return (
     <div className="window">
-      <header className={running || sent ? "head result-head" : "head"}>
-        <p className="name">{workspace.name}</p>
-        <h1 aria-live="polite">{title}</h1>
-        {(running || sent > 0) && (
-          <div className="peek">
-            <Fox pose={running ? "tas" : sent === items.length && !problems.length ? "senang" : "mencari"} width={190} />
-          </div>
-        )}
+      <header className="page-head">
+        <button type="button" className="back" onClick={back}>
+          <Icon name="arrow_left" size={16} />
+          {t("Back")}
+        </button>
       </header>
-      <main className="body stack-m">
+      <div className="body stack-m">
+        <Banner banner={workspace.banner} className="hero">
+          <div className="hero-text">
+            <p className="name">{workspace.name}</p>
+            <h1 aria-live="polite">{title}</h1>
+          </div>
+        </Banner>
         {workspace.note && (
           <section className="card note-card">
             <h2 className="sr">{t("Note")}</h2>
@@ -194,7 +198,7 @@ export function ResumeResult({ workspaceId, operationId }: { workspaceId: string
         {!running && items.some((i) => results[i.id]?.outcome === "requestSent") && (
           <p className="note">{t("Stowy can't confirm that files are actually showing. Check their windows if something is missing.")}</p>
         )}
-      </main>
+      </div>
       <footer className="foot">
         {running ? (
           <button
@@ -220,7 +224,7 @@ export function ResumeResult({ workspaceId, operationId }: { workspaceId: string
         )}
       </footer>
       <Dialog open={!!replacement} title={t("Change this item's location?")} onCancel={() => setReplacement(undefined)}>
-        <p>{t("This workspace will use the new location.")}</p>
+        <p>{t("This session will use the new location.")}</p>
         <dl className="places">
           <dt>{t("Old location")}</dt>
           <dd>

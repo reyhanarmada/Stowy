@@ -3,6 +3,7 @@
 mod chrome;
 mod commands;
 mod feedback;
+mod icons;
 mod language;
 mod open_items;
 mod opener;
@@ -17,12 +18,13 @@ use feedback::FeedbackKind;
 use language::Language;
 use shortcut::{Registrar, Shortcut};
 use std::path::PathBuf;
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::Mutex;
 use stowy_core::store::{Store, StoreError};
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, RunEvent, WindowEvent, Wry};
+use tauri::{AppHandle, DragDropEvent, Emitter, Manager, RunEvent, WindowEvent, Wry};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use windows_ui::Screen;
@@ -45,7 +47,7 @@ fn data_folder() -> PathBuf {
 
 fn open_screen(app: &AppHandle, screen: Screen) {
     let app = app.clone();
-    std::thread::spawn(move || windows_ui::open(&app, screen, None, None, None));
+    std::thread::spawn(move || windows_ui::open(&app, screen, None, None));
 }
 
 /// Bila browser gagal dibuka, Pengaturan menampilkan versi yang perlu ditulis di laporan.
@@ -60,7 +62,7 @@ pub fn is_resuming(app: &AppHandle) -> bool {
 }
 
 pub fn is_editing(app: &AppHandle) -> bool {
-    app.webview_windows().keys().any(|label| label.starts_with("editor"))
+    app.state::<AppState>().editing.load(SeqCst)
 }
 
 /// Keluar tidak boleh diam-diam menghentikan proses atau membuang draf.
@@ -73,8 +75,8 @@ fn quit(app: &AppHandle) {
         )
     } else if is_editing(app) {
         language.pick(
-            "A save window is still open. Unsaved changes will be lost.",
-            "Jendela simpan masih terbuka. Perubahan yang belum disimpan akan hilang.",
+            "You have a session that isn't saved yet. Its changes will be lost.",
+            "Ada sesi yang belum disimpan. Perubahannya akan hilang.",
         )
     } else {
         return app.exit(0);
@@ -103,7 +105,7 @@ pub fn tray_menu(app: &AppHandle, language: Language) -> tauri::Result<Menu<Wry>
         .build()?;
     MenuBuilder::new(app)
         .items(&[&item("panel", "Quick panel", "Panel cepat")?, &item("editor", "Save session", "Simpan sesi")?])
-        .items(&[&item("collection", "Collection", "Koleksi")?, &item("settings", "Settings", "Pengaturan")?])
+        .items(&[&item("sessions", "Sessions", "Sesi")?, &item("settings", "Settings", "Pengaturan")?])
         .item(&feedback)
         .separator()
         .item(&item("quit", "Quit", "Keluar")?)
@@ -126,7 +128,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         running: Mutex::default(),
         interrupted: Mutex::new(interrupted),
         shortcut: Mutex::new(Shortcut::start(&GlobalShortcuts(&handle), stored)),
-        origins: Mutex::default(),
+        icons: Mutex::default(),
+        editing: Default::default(),
     });
 
     let menu = tray_menu(&handle, Language::current(&handle))?;
@@ -138,7 +141,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         .on_menu_event(|app, event| match event.id().as_ref() {
             "panel" => panel::show(app),
             "editor" => open_screen(app, Screen::Editor),
-            "collection" => open_screen(app, Screen::Collection),
+            "sessions" => open_screen(app, Screen::Sessions),
             "settings" => open_screen(app, Screen::Settings),
             "bug" => send_feedback(app, FeedbackKind::Bug),
             "idea" => send_feedback(app, FeedbackKind::Idea),
@@ -174,9 +177,14 @@ fn main() {
         .setup(setup)
         .on_window_event(|window, event| match event {
             WindowEvent::Focused(false) if window.label() == panel::LABEL => panel::lost_focus(window.app_handle()),
+            // Lokasinya tetap di sini, dan halaman hanya menerima gambarnya.
+            WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }) if window.label() == windows_ui::LABEL => {
+                let (window, paths) = (window.clone(), paths.clone());
+                std::thread::spawn(move || window.emit("image-dropped", paths.first().and_then(|p| icons::dropped(p))));
+            }
             WindowEvent::Destroyed => {
                 window.state::<AppState>().candidates.lock().unwrap().remove(window.label());
-                window.state::<AppState>().origins.lock().unwrap().remove(window.label());
+                window.state::<AppState>().editing.store(false, SeqCst);
             }
             _ => {}
         })
@@ -207,7 +215,8 @@ fn main() {
             commands::open_releases,
             commands::install_update,
             commands::open_window,
-            commands::go_back,
+            commands::customize_workspace,
+            commands::set_editing,
             commands::hide_panel,
             commands::page_ready,
         ])
