@@ -1,0 +1,35 @@
+name: Report a bug
+description: Something isn't working as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Anyone can read this report. Leave out file names, locations, and private notes. Hide private details in screenshots before attaching them.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Tell us what you expected, too.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the quick panel
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Stowy version
+      placeholder: 0.1.0-alpha.8
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: 10.0.26300

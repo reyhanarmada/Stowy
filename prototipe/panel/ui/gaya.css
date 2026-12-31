@@ -1,0 +1,23 @@
+:root { color-scheme: light dark; --canvas: #F8F5F4; --kaca: #F8F5F4E6; --surface: #FFF; --teks: #26171A; --teks2: #6A5458; --aksen: #BE1E43; --tepi: #8C7074; --g1: #C41F4C; --g2: #D9304D; --g3: #F8707F; --peach: #FFCBBE; --fokus: #A81A3C; }
+@media (prefers-color-scheme: dark) { :root { --canvas: #1B1517; --kaca: #1B1517E6; --surface: #272022; --teks: #FBF3F2; --teks2: #CDB8BB; --aksen: #FF9DA1; --tepi: #A48B8F; --g1: #7F1A3C; --g2: #A92745; --g3: #C9455F; --peach: #5E2B37; --fokus: #FFB3B4; } }
+* { box-sizing: border-box; margin: 0; }
+html { height: 100%; background: transparent; overflow: hidden; }
+body { height: 100%; background: var(--kaca); color: var(--teks); font: 14px/20px "Schibsted Grotesk", "Segoe UI Variable", "Segoe UI", sans-serif; user-select: none; }
+.solid body { background: var(--canvas); }
+header { position: relative; height: 158px; padding: 20px 24px; background: linear-gradient(var(--peach) 35%, transparent); overflow: hidden; }
+.merek { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+h1 { margin-top: 42px; font-size: 30px; line-height: 36px; letter-spacing: -.02em; }
+.maskot { position: absolute; left: 310px; top: 8px; width: 200px; }
+main { position: relative; display: grid; gap: 12px; padding: 0 20px; }
+input { height: 44px; padding: 0 14px; border: 1px solid var(--tepi); border-radius: 12px; background: var(--surface); color: inherit; font: inherit; }
+:focus-visible { outline: 2px solid var(--fokus); outline-offset: 1px; }
+.simpan { display: flex; justify-content: space-between; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--surface); color: var(--teks2); font: inherit; }
+.simpan b { color: var(--aksen); }
+h2 { font-size: 14px; line-height: 20px; padding: 4px 4px 0; }
+ul { list-style: none; padding: 0; display: grid; gap: 4px; }
+li { display: grid; padding: 12px 16px; border-radius: 16px; background: var(--surface); }
+li span { color: var(--teks2); font-size: 13px; line-height: 18px; }
+li.aktif { background: linear-gradient(90deg, var(--g1), var(--g2) 65%, var(--g3)); }
+li.aktif, li.aktif span { color: #FFF; }
+footer { color: var(--teks2); font-size: 13px; }
+kbd { padding: 1px 6px; border: 1px solid var(--tepi); border-radius: 5px; font: 12px "Cascadia Mono", Consolas, monospace; }

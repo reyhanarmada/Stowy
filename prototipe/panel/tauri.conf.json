@@ -1,0 +1,12 @@
+{
+  "productName": "stowy-panel",
+  "version": "0.1.0",
+  "identifier": "dev.stowy.prototipe.panel",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": { "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost" }
+  },
+  "bundle": { "active": false, "icon": ["../../assets/icons/stowy.ico"] }
+}

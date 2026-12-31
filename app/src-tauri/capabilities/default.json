@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "Hak minimum UI. Dialog dan lokasi file hanya dipegang host.",
+  "windows": ["*"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-close", "core:window:allow-destroy", "core:window:allow-minimize", "core:window:allow-toggle-maximize", "core:window:allow-internal-toggle-maximize", "core:window:allow-start-dragging"]
+}

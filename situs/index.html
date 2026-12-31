@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stowy: save what's open, pick it up tomorrow</title>
+<meta name="description" content="A free Windows 11 app for choosing the tabs, documents, folders, and apps you have open, then opening them again later. No account and no server.">
+<meta property="og:title" content="Stowy: save what's open, pick it up tomorrow">
+<meta property="og:description" content="Choose the tabs, documents, folders, and apps you have open on Windows, then open them again later.">
+<meta name="theme-color" content="#8fd0ff">
+<link rel="icon" href="gambar/ikon-aplikasi.svg" type="image/svg+xml">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <defs>
+    <linearGradient id="bulu" gradientUnits="userSpaceOnUse" x1="200" y1="24" x2="200" y2="278"><stop stop-color="#C41F4C"/><stop offset=".45" stop-color="#F4566C"/><stop offset="1" stop-color="#FF9C88"/></linearGradient>
+    <linearGradient id="moncong" gradientUnits="userSpaceOnUse" x1="200" y1="186" x2="200" y2="278"><stop stop-color="#FFE9E0"/><stop offset="1" stop-color="#FFB9A9"/></linearGradient>
+    <symbol id="kepala" overflow="visible">
+      <path d="M200 97C189 97 178 96 168 98C156 72 142 48 129 31C122 22 111 24 107 35C93 72 84 110 79 146C74 162 64 176 50 190C42 199 47 208 60 208C100 222 148 278 200 278C252 278 300 222 340 208C353 208 358 199 350 190C336 176 326 162 321 146C316 110 307 72 293 35C289 24 278 22 271 31C258 48 244 72 232 98C222 96 211 97 200 97Z" fill="url(#bulu)"/>
+      <path d="M124 62C113 88 106 114 103 138C116 124 132 114 150 108C143 90 134 74 124 62ZM276 62C287 88 294 114 297 138C284 124 268 114 250 108C257 90 266 74 276 62Z" fill="#8E1238"/>
+      <path d="M200 204C190 186 168 184 150 192C122 206 90 212 60 208C100 222 148 278 200 278C252 278 300 222 340 208C310 212 278 206 250 192C232 184 210 186 200 204Z" fill="url(#moncong)"/>
+      <path d="M200 226C190 226 182 217 182 210C182 204 190 202 200 202C210 202 218 204 218 210C218 217 210 226 200 226Z" fill="#3B0A1E"/>
+    </symbol>
+  </defs>
+</svg>
+<a class="skip" href="#product">Skip the animated story</a>
+
+<main>
+  <section class="film" id="film" aria-label="How Stowy works">
+    <div class="stage">
+      <div class="sky night" aria-hidden="true"></div>
+      <div class="sky dawn" aria-hidden="true"></div>
+      <div class="sun" aria-hidden="true"></div>
+      <div class="moon" aria-hidden="true"></div>
+
+      <header class="top">
+        <a class="brand" href="#film"><img src="gambar/logo.svg" width="38" height="38" alt="">Stowy</a>
+        <nav aria-label="Main">
+          <a href="#returns">What comes back</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#install">Install</a>
+          <a href="https://github.com/reyhanarmada/stowy">GitHub</a>
+        </nav>
+      </header>
+
+      <div class="hero">
+        <h1>Save what's open. Pick it up tomorrow.</h1>
+        <p>Choose the tabs, documents, folders, and apps you still need. Stowy opens them again when you're ready.</p>
+        <a class="button" href="https://github.com/reyhanarmada/stowy/releases">Get the alpha for Windows 11</a>
+      </div>
+
+      <ul class="wins" aria-hidden="true">
+        <li class="win web" data-keep><div class="bar">journal.example.org</div><div class="in"><b>Qualitative research methods</b>Interviews, observation, and document study.</div><svg class="tick" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16"/><path d="M9 16.5l5 5 9-10"/></svg></li>
+        <li class="win web"><div class="bar">kitchen.example.org</div><div class="in"><b>Steamed pandan cake</b>4 eggs, 200 g flour, coconut cream.</div><svg class="tick" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16"/><path d="M9 16.5l5 5 9-10"/></svg></li>
+        <li class="win doc" data-keep><div class="bar">Analysis report.docx</div><div class="in"><b>Chapter 3. Methods</b>Data was collected through interviews with five users.</div><svg class="tick" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16"/><path d="M9 16.5l5 5 9-10"/></svg></li>
+        <li class="win doc"><div class="bar">Latest CV.docx</div><div class="in"><b>Experience</b>Lab assistant, 2025 to present.</div><svg class="tick" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16"/><path d="M9 16.5l5 5 9-10"/></svg></li>
+        <li class="win dir" data-keep><div class="bar">References</div><div class="in"><span>Interviews.pdf</span><span>Approval flow.png</span><span>Bibliography.docx</span></div><svg class="tick" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16"/><path d="M9 16.5l5 5 9-10"/></svg></li>
+        <li class="win code" data-keep><div class="bar">information-system</div><div class="in"><span><i>function</i> approve(file) {</span><span>&nbsp; file.status = <em>"ok"</em>;</span><span>&nbsp; <i>return</i> file;</span><span>}</span></div><svg class="tick" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16"/><path d="M9 16.5l5 5 9-10"/></svg></li>
+        <li class="win music"><div class="bar">Music player</div><div class="in"><b>Afternoon Rain</b><u></u></div><svg class="tick" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16"/><path d="M9 16.5l5 5 9-10"/></svg></li>
+      </ul>
+
+      <svg class="fox big" viewBox="40 20 320 262" aria-hidden="true"><g class="face"><use href="#kepala"/><g fill="#FFC4B4" class="brows"><ellipse cx="150" cy="134" rx="10" ry="5.5" transform="rotate(-14 150 134)"/><ellipse cx="250" cy="134" rx="10" ry="5.5" transform="rotate(14 250 134)"/></g><g class="eyes"><g class="lid"><ellipse cx="155" cy="164" rx="13" ry="17" fill="#3B0A1E"/><circle cx="159" cy="157" r="5" fill="#fff"/></g><g class="lid"><ellipse cx="245" cy="164" rx="13" ry="17" fill="#3B0A1E"/><circle cx="249" cy="157" r="5" fill="#fff"/></g></g><g class="asleep" fill="none" stroke="#3B0A1E" stroke-width="7" stroke-linecap="round"><path d="M140 164C146 176 164 176 170 164"/><path d="M230 164C236 176 254 176 260 164"/></g></g></svg>
+
+      <ol class="caps">
+        <li><h2>This afternoon, everything is open.</h2><p>Coursework, a cake recipe, your CV, and music all share one screen.</p></li><li><h2>Tick what you still need.</h2><p>Four for the assignment. The rest stays behind.</p></li><li><h2>Save it with a note.</h2><p>“Start from the methods chapter.” Stowy remembers where things are, not what's in them.</p></li><li><h2>Then close the laptop.</h2><p>No need to leave everything running overnight.</p></li><li><h2>Tomorrow, carry on from there.</h2><p>One button reopens what you chose.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="product" id="product">
+    <div class="wrap blocks">
+      <div class="block blue">
+        <h2>A short note for tomorrow's you</h2>
+        <p>Each workspace carries one note. Open everything at once, or just one item.</p>
+        <img data-rise decoding="async" src="gambar/koleksi-terang.webp" width="1040" height="700" loading="lazy" alt="The Stowy collection: a Systems Analysis workspace with a note and three tabs that can be opened one by one.">
+      </div>
+      <div class="block yellow">
+        <h2>See what's already open</h2>
+        <p>If a file has moved, Stowy tells you, and you can point it to the new location.</p>
+        <img data-rise decoding="async" src="gambar/hasil-terang.webp" width="560" height="600" loading="lazy" alt="Resume results: three items, each marked Already open.">
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap back" id="returns">
+    <h2>What comes back, and what doesn't</h2>
+    <p class="lead">Stowy saves locations, not contents. Save your document changes in their own apps first.</p>
+    <table>
+      <thead><tr><th scope="col">What you choose</th><th scope="col">What opens again</th><th scope="col">What doesn't come back</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Browser tabs</th><td data-l="Opens again">The same pages, window by window</td><td data-l="Doesn't come back">Form entries, scroll position, tab groups</td></tr>
+        <tr><th scope="row">Word documents</th><td data-l="Opens again">The same file</td><td data-l="Doesn't come back">Unsaved changes</td></tr>
+        <tr><th scope="row">Folders and VS Code projects</th><td data-l="Opens again">The same folder or project</td><td data-l="Doesn't come back">Window position</td></tr>
+        <tr><th scope="row">Other apps</th><td data-l="Opens again">The app</td><td data-l="Doesn't come back">The files inside it, unless you add them yourself</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="privacy" id="privacy">
+    <div class="wrap">
+      <div class="facts">
+        <h2>Stowy doesn't peek</h2>
+        <p><strong>No account, trackers, or server.</strong> Stowy doesn't send your data anywhere.</p>
+        <p><strong>Workspace contents are encrypted</strong> with Windows data protection, so they can only be read through your Windows account.</p>
+        <p><strong>The browser extension only reads tab titles and addresses</strong> when you save or resume. It doesn't read page contents, history, cookies, or incognito windows.</p>
+        <p><strong>Access codes that Stowy recognizes in tab addresses are removed</strong> before saving. It may not catch every secret, so check the tabs you choose.</p>
+      </div>
+      <svg class="fox shy" viewBox="40 20 320 262" aria-hidden="true"><g class="face"><use href="#kepala"/><g class="eyes"><g class="lid"><ellipse cx="155" cy="164" rx="13" ry="17" fill="#3B0A1E"/><circle cx="159" cy="157" r="5" fill="#fff"/></g><g class="lid"><ellipse cx="245" cy="164" rx="13" ry="17" fill="#3B0A1E"/><circle cx="249" cy="157" r="5" fill="#fff"/></g></g><g class="paw l"><g transform="rotate(13 155 160)"><rect x="120" y="128" width="70" height="300" rx="35" fill="#8E1238"/><path d="M142 133V154M168 133V154" stroke="#5F0A26" stroke-width="5" stroke-linecap="round"/></g></g><g class="paw r"><g transform="rotate(-13 245 160)"><rect x="210" y="128" width="70" height="300" rx="35" fill="#8E1238"/><path d="M232 133V154M258 133V154" stroke="#5F0A26" stroke-width="5" stroke-linecap="round"/></g></g></g></svg>
+    </div>
+  </section>
+
+  <section class="wrap install" id="install">
+    <div>
+      <h2>Install the alpha</h2>
+      <p class="lead">Stowy is at an early stage and has been tested on very few devices. Don't make it your only record of important work.</p>
+    </div>
+    <ol>
+      <li><h3>Download and run the installer</h3><p>You need Windows 11 x64. No administrator access required.</p></li>
+      <li><h3>If Windows shows a warning</h3><p>The installer isn't digitally signed yet. First compare its checksum with the release notes. If they match, choose <b>More info</b>, then <b>Run anyway</b>.</p></li>
+      <li><h3>Connect your browser to choose tabs</h3><p>In <b>Settings</b>, click <b>Connect browser</b> and follow the steps. You install the extension by hand for now. It has been tested in Google Chrome and Helium.</p></li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <div class="end">
+    <h2>See you tomorrow.</h2>
+    <a class="button" href="https://github.com/reyhanarmada/stowy/releases">Download from GitHub</a>
+    <p>Free and <a href="https://github.com/reyhanarmada/stowy">open source</a> under the <a href="https://github.com/reyhanarmada/stowy/blob/main/LICENSE">MIT license</a>. Found a bug? <a href="https://github.com/reyhanarmada/stowy/issues">Report it on GitHub</a>, and hide private file names, because anyone can read reports.</p>
+  </div>
+  <svg class="fox peek" viewBox="40 20 320 262" aria-hidden="true"><g class="face"><use href="#kepala"/><g class="eyes"><g class="lid"><ellipse cx="155" cy="164" rx="13" ry="17" fill="#3B0A1E"/><circle cx="159" cy="157" r="5" fill="#fff"/></g><g class="lid"><ellipse cx="245" cy="164" rx="13" ry="17" fill="#3B0A1E"/><circle cx="249" cy="157" r="5" fill="#fff"/></g></g></g></svg>
+</footer>
+<script src="film.js"></script>
+</body>
+</html>

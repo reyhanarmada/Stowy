@@ -1,0 +1,26 @@
+name: Suggest an idea
+description: Ideas for features or improvements
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Anyone can read this suggestion. Leave out file names, locations, and private notes.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation, not just the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your suggestion
+  - type: input
+    id: version
+    attributes:
+      label: Stowy version
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
