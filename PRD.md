@@ -1,6 +1,6 @@
 # Stowy · Product Requirements Document
 
-**Versi 1.15 · 31 Desember 2026 · Usulan rilis pertama untuk Windows 11 x64**  
+**Versi 1.16 · 31 Desember 2026 · Usulan rilis pertama untuk Windows 11 x64**  
 Pemilik keputusan produk: pengelola proyek. Pembaca: desain, engineering, QA, kontributor open source. Dokumen ini mendefinisikan produk yang akan dibuat. Angka keberhasilan dan performa masih berupa sasaran.
 
 [Spesifikasi fungsional](FRD.md) · [Panduan desain](design.md)
@@ -218,6 +218,7 @@ Jika ada konflik, keselamatan data dan batas izin pada FRD mengalahkan contoh vi
 
 | Versi | Perubahan | Alasan |
 |---|---|---|
+| 1.16 | Periksa pembaruan dan Perbarui sekarang, hanya menghubungi GitHub saat diklik. Kunci penanda tangan disimpan pemilik proyek di luar repo. FRD 1.13 mengikuti | Penguji publik perlu tahu ada versi yang sudah diperbaiki |
 | 1.15 | Sesi lama tetap bisa membuka tab setelah ekstensi dipasang ulang. FRD 1.12 mengikuti | Pengguna memasang ulang ekstensi, lalu semua tab lama gagal |
 | 1.14 | Ekstensi memuat ulang dirinya setelah Stowy diperbarui. FRD 1.11 mengikuti | Browser pengguna masih menjalankan ekstensi lama setelah memasang alpha.9 |
 | 1.13 | Tab satu sesi berkumpul di satu jendela walau dibuka satu per satu, dan Stowy menunggu browser sampai 45 detik. FRD 1.10 mengikuti | Ditemukan pengguna setelah menyalakan ulang Windows |

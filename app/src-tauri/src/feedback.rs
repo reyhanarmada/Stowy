@@ -1,9 +1,13 @@
-//! Alamat formulir masukan. Stowy tidak mengirim apa pun, hanya membuka browser.
+//! Alamat formulir masukan dan halaman unduhan. Stowy tidak mengirim apa pun, hanya membuka browser.
 use serde::Deserialize;
 use windows::Wdk::System::SystemServices::RtlGetVersion;
 use windows::Win32::System::SystemInformation::OSVERSIONINFOW;
 
 const REPO: &str = "https://github.com/reyhanarmada/stowy";
+
+pub fn releases_url() -> String {
+    format!("{REPO}/releases")
+}
 
 #[derive(Deserialize, Clone, Copy)]
 #[serde(rename_all = "camelCase")]

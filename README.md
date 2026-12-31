@@ -30,12 +30,16 @@ You need Windows 11 x64.
 2. Compare its checksum with the release notes:
 
    ```powershell
-   Get-FileHash .\Stowy_0.1.0-alpha.11_x64-setup.exe
+   Get-FileHash .\Stowy_0.1.0-alpha.12_x64-setup.exe
    ```
 
 3. Run the installer. It doesn't need administrator access.
 
 The installer isn't digitally signed yet, so Windows may show "Windows protected your PC". If the checksum matches, choose **More info**, then **Run anyway**.
+
+### Update
+
+From 0.1.0-alpha.12, open **Settings > Updates**, click **Check for updates**, then **Update now**. Stowy checks the update's signature, installs it, and opens again. If you have an older version, run the new installer over it. Your workspaces stay either way.
 
 ### Connect your browser
 
@@ -49,7 +53,7 @@ It has been tested in Google Chrome and Helium.
 
 ## Privacy
 
-- Stowy has no account, trackers, or server, and it doesn't send your data anywhere.
+- Stowy has no account, trackers, or server, and it doesn't send your data anywhere. It contacts GitHub only when you click **Check for updates** or **Update now**.
 - Your data is stored in `%LOCALAPPDATA%\Stowy`. Workspace contents are encrypted with Windows data protection, so they can only be read through your Windows account.
 - The extension reads tab titles and addresses when you save or resume a session. It doesn't read page contents, history, cookies, or incognito windows.
 - Access codes that Stowy recognizes in tab addresses are removed before saving. This filter may not catch every secret, so check the tabs you choose.
@@ -62,7 +66,6 @@ Uninstalling Stowy doesn't delete your workspaces. To remove them too, delete th
 - Form entries, scroll positions, and tab groups don't come back.
 - If Stowy can't tell what an app has open, it only reopens the app.
 - Window positions aren't restored yet.
-- Stowy can't update itself yet. Download new versions from the Releases page.
 
 The [test results](docs/alpha/hasil-uji.md) have the details, in Indonesian.
 

@@ -3,9 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as api from "../api";
 import { applyLanguage } from "../i18n";
+import { latestVersion } from "../update";
 import { Settings } from "./Settings";
 
 vi.mock("../api");
+vi.mock("../update", async (original) => ({ ...(await original<typeof import("../update")>()), latestVersion: vi.fn() }));
 
 const chrome = (more: Partial<api.Chrome> = {}): api.Chrome => ({
   enabled: false,
@@ -25,6 +27,7 @@ beforeEach(() => {
   vi.mocked(api.getChrome).mockResolvedValue(chrome());
   vi.mocked(api.setChrome).mockResolvedValue();
   vi.mocked(api.openFeedback).mockResolvedValue();
+  vi.mocked(latestVersion).mockReset();
   vi.mocked(api.getAppInfo).mockResolvedValue({ version: "0.1.0-alpha.1", windows: "10.0.26300" });
 });
 afterEach(() => {
@@ -167,4 +170,51 @@ it("menampilkan Pengaturan dalam bahasa Indonesia", async () => {
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Pengaturan");
   await click("Ganti shortcut");
   await screen.findByText("Tekan kombinasi baru, atau Esc untuk batal");
+});
+
+it("hanya memeriksa dan memasang pembaruan saat diklik", async () => {
+  vi.mocked(latestVersion).mockResolvedValue("0.1.0-alpha.2");
+  vi.mocked(api.installUpdate).mockReset().mockReturnValue(new Promise(() => {}));
+  await opened();
+  expect(latestVersion).not.toHaveBeenCalled();
+  await click("Check for updates");
+  await screen.findByText("Stowy 0.1.0-alpha.2 is available.");
+  expect(api.installUpdate).not.toHaveBeenCalled();
+  await click("Update now");
+  expect(api.installUpdate).toHaveBeenCalledExactlyOnceWith("0.1.0-alpha.2");
+  // Stowy menutup dirinya, jadi tombolnya tidak boleh bisa ditekan lagi.
+  await screen.findByText(/Downloading\. Stowy will close/);
+  expect(screen.queryByRole("button", { name: "Update now" })).toBeNull();
+});
+
+it("menawarkan unduhan manual hanya bila pembaruan gagal", async () => {
+  vi.mocked(latestVersion).mockResolvedValue("0.1.0-alpha.2");
+  vi.mocked(api.installUpdate).mockRejectedValue({ code: "UPDATE_FAILED" });
+  vi.mocked(api.openReleases).mockResolvedValue();
+  await opened();
+  await click("Check for updates");
+  expect(screen.queryByRole("button", { name: "Open download page" })).toBeNull();
+  await click("Update now");
+  await screen.findByText(/The update couldn't be installed\./);
+  expect(screen.getByRole("button", { name: "Update now" })).toBeTruthy();
+  await click("Open download page");
+  expect(api.openReleases).toHaveBeenCalledOnce();
+});
+
+it("memberi tahu bila sudah terbaru", async () => {
+  vi.mocked(latestVersion).mockResolvedValue("0.1.0-alpha.1");
+  await opened();
+  await click("Check for updates");
+  await screen.findByText("You have the latest version.");
+  expect(screen.queryByRole("button", { name: "Open download page" })).toBeNull();
+});
+
+it("bisa mencoba lagi setelah gagal memeriksa", async () => {
+  vi.mocked(latestVersion).mockRejectedValueOnce(new Error()).mockResolvedValue("0.1.0-alpha.1");
+  await opened();
+  await click("Check for updates");
+  await screen.findByText(/Couldn't check for updates\./);
+  await click("Check for updates");
+  await screen.findByText("You have the latest version.");
+  expect(screen.queryByText(/Couldn't check for updates\./)).toBeNull();
 });

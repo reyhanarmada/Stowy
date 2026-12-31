@@ -6,6 +6,9 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, resolve } from "node:path";
 
+// Tanpa kunci publik, versi ini tidak akan pernah bisa memperbarui dirinya.
+if (!JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8")).plugins.updater.pubkey) throw new Error("Kunci publik di tauri.conf.json masih kosong.");
+
 const root = resolve("..");
 // Aturan terakhir yang cocok menang, jadi folder proyek ditulis setelah folder pengguna.
 const flags = [`--remap-path-prefix=${homedir()}=~`, `--remap-path-prefix=${root}=stowy`];

@@ -10,6 +10,8 @@ const MESSAGES: Record<string, Text> = {
   APP_FAILED: "Windows couldn't open this app yet. Wait a moment, then try again.",
   TAB_FAILED: "The browser couldn't open this tab.",
   CHROME_FAILED: "The browser connection couldn't be set up. Try again.",
+  UPDATE_BUSY: "Stowy is still opening items or a save window is open. Finish that first, then update.",
+  UPDATE_FAILED: "The update couldn't be installed. Your current version still works. Try again, or download it yourself.",
   E08: "No app is available to open this, or access was denied.",
   E09: "The app hasn't responded yet.",
   E10: "This workspace has changed.",

@@ -1,6 +1,6 @@
 # Stowy · Functional Requirements Document
 
-**Versi 1.12 · 31 Desember 2026 · Spesifikasi usulan Windows 11 x64**  
+**Versi 1.13 · 31 Desember 2026 · Spesifikasi usulan Windows 11 x64**  
 [PRD dan prioritas](PRD.md) · [Desain dan teks antarmuka](design.md)
 
 Dokumen ini menentukan perilaku yang harus dapat diuji. **Wajib** berlaku untuk P0. Bagian P1 dan P2 berfungsi sebagai kontrak pengembangan setelah rilis pertama. ID `Fxx` dipakai pada isu implementasi, `Txx` untuk tes dan `Sxx` untuk layar.
@@ -194,6 +194,8 @@ Simpan posisi hanya bila **Ingat tata letak** aktif dan target dapat dipetakan k
 | File hilang atau disk tidak tersedia | Pilih **Cari file**, sambungkan disk, atau lewati | Tampilkan lokasi lama dan baru. Ubah hanya setelah **Ganti lokasi** dikonfirmasi. |
 | Aplikasi tidak terpasang | Pilih aplikasi lokal yang sesuai atau buka folder induk | Pembuka pengganti hanya untuk sesi ini kecuali dikonfirmasi |
 | Izin ditolak | Jelaskan sumber yang terblokir. Beri pilihan **Pilih ulang** atau **Lewati** | Tidak meminta elevasi atau mengubah izin sistem |
+| Pembaruan diperiksa saat jaringan mati | Tampilkan pesan dan biarkan dicoba lagi. Stowy hanya menghubungi daftar rilis GitHub, dan hanya saat **Periksa pembaruan** diklik. Tidak ada yang dipasang | Tidak ada data ruang kerja yang dikirim |
+| **Perbarui sekarang** diklik | Unduh installer dari rilis itu, periksa tanda tangan dan nomor versinya, lalu pasang dan buka Stowy lagi. Tunda bila sesi sedang dilanjutkan atau jendela simpan terbuka. Bila gagal, versi lama tetap berjalan dan halaman unduhan ditawarkan | Installer tanpa tanda tangan yang cocok tidak pernah dijalankan |
 | Jaringan mati | Lanjutkan file lokal. Tawarkan buka URL nanti | URL tersimpan tetap ada |
 | Profil tak tersedia | **Hubungkan kembali** atau **Lewati tab** | Larang pemetaan ke profil lain tanpa persetujuan |
 | Pengguna membatalkan | Hentikan antrean baru. Tunggu hasil pekerjaan yang sudah terkirim sampai batas waktu | Jangan menutup item yang telanjur dibuka atau menghapus revisi sah |

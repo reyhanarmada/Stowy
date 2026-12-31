@@ -77,6 +77,9 @@ export const getChrome = () => invoke<Chrome>("get_chrome");
 export const setChrome = (on: boolean) => invoke<void>("set_chrome", { on });
 export const getAppInfo = () => invoke<{ version: string; windows: string }>("get_app_info");
 export const openFeedback = (kind: "bug" | "idea") => invoke<void>("open_feedback", { kind });
+/** Bila berhasil, Stowy menutup dirinya dan terbuka lagi dalam versi baru, jadi tidak ada jawaban. */
+export const installUpdate = (version: string) => invoke<void>("install_update", { version });
+export const openReleases = () => invoke<void>("open_releases");
 export const openWindow = (screen: Screen, workspaceId?: string, operationId?: string) =>
   invoke<void>("open_window", { screen, workspaceId, operationId });
 /** Menutup jendela ini dan menampilkan layar yang membukanya. */

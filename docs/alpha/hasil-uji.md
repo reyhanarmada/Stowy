@@ -208,3 +208,28 @@ Diuji dengan Helium asli dan profil sementara:
 | Lanjutkan 5 tab saat browser tertutup | Satu jendela | Satu jendela |
 
 Batas: setelah dipasang ulang, layar Perbarui bisa menampilkan tab yang sudah tersimpan sebagai tab baru.
+
+# Hasil uji alpha 0.1.0-alpha.12
+
+31 Desember 2026, perangkat yang sama. Tes otomatis lulus: 63 inti, 45 aplikasi, 98 tampilan.
+
+Diuji di aplikasi asli, dengan daftar rilis GitHub yang sebenarnya:
+
+| Uji | Hasil |
+|---|---|
+| Pengaturan dibuka tanpa mengeklik tombol | Tidak ada permintaan ke internet |
+| Periksa pembaruan | Satu permintaan ke daftar rilis Stowy, lalu "You have the latest version." |
+| Alamat lain, termasuk repo lain di GitHub | Diblokir |
+| Ada versi lebih baru (jawaban tiruan) | Pesan dan tombol halaman unduhan tampil, juga dalam bahasa Indonesia |
+
+Perbarui sekarang diuji dengan dua versi uji, kunci uji, dan server lokal:
+
+| Uji | Hasil |
+|---|---|
+| alpha.12 diperbarui ke alpha.13 | 4 dari 4 berhasil dan terbuka lagi, 8 sampai 12 detik |
+| Installer diubah, nomor versi palsu, atau tanpa tanda tangan | Ditolak, versi lama tetap berjalan |
+| Jendela simpan sedang terbuka | Ditunda tanpa mengunduh |
+
+Sekali, versi uji gagal dimulai dengan galat WebView2 setelah proses uji sebelumnya dimatikan paksa. Galat itu tidak muncul lagi dalam lima kali start berikutnya, dan penyebab pastinya belum diketahui.
+
+Belum dicoba: pembaruan lewat GitHub sungguhan, dan tombol halaman unduhan di aplikasi asli.

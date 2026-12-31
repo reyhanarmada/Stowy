@@ -8,6 +8,7 @@ mod open_items;
 mod opener;
 mod panel;
 mod shortcut;
+mod update;
 mod windows_probe;
 mod windows_ui;
 
@@ -54,15 +55,23 @@ fn send_feedback(app: &AppHandle, kind: FeedbackKind) {
     }
 }
 
+pub fn is_resuming(app: &AppHandle) -> bool {
+    !app.state::<AppState>().running.lock().unwrap().is_empty()
+}
+
+pub fn is_editing(app: &AppHandle) -> bool {
+    app.webview_windows().keys().any(|label| label.starts_with("editor"))
+}
+
 /// Keluar tidak boleh diam-diam menghentikan proses atau membuang draf.
 fn quit(app: &AppHandle) {
     let language = Language::current(app);
-    let message = if !app.state::<AppState>().running.lock().unwrap().is_empty() {
+    let message = if is_resuming(app) {
         language.pick(
             "Stowy is still opening items. The rest will be stopped, and items that are already open stay open.",
             "Stowy masih membuka item. Sisa antrean akan dihentikan, dan item yang sudah dibuka tetap terbuka.",
         )
-    } else if app.webview_windows().keys().any(|label| label.starts_with("editor")) {
+    } else if is_editing(app) {
         language.pick(
             "A save window is still open. Unsaved changes will be lost.",
             "Jendela simpan masih terbuka. Perubahan yang belum disimpan akan hilang.",
@@ -161,6 +170,7 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| panel::show(app)))
         .plugin(shortcuts.build())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(setup)
         .on_window_event(|window, event| match event {
             WindowEvent::Focused(false) if window.label() == panel::LABEL => panel::lost_focus(window.app_handle()),
@@ -194,6 +204,8 @@ fn main() {
             commands::set_theme,
             commands::get_app_info,
             commands::open_feedback,
+            commands::open_releases,
+            commands::install_update,
             commands::open_window,
             commands::go_back,
             commands::hide_panel,

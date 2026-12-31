@@ -246,6 +246,23 @@ const ID = {
     "Shortcut ini dipakai aplikasi lain. Pilih kombinasi lain atau buka Stowy dari tray.",
   "This shortcut opens Stowy from any app. The same command won't work in other apps.":
     "Shortcut ini akan membuka Stowy dari aplikasi mana pun. Perintah yang sama di aplikasi lain tidak akan berjalan.",
+  Updates: "Pembaruan",
+  "Check for updates": "Periksa pembaruan",
+  "Checking…": "Memeriksa…",
+  "You have the latest version.": "Anda memakai versi terbaru.",
+  "Stowy {version} is available.": "Stowy {version} sudah tersedia.",
+  "Update now": "Perbarui sekarang",
+  "Stowy is still opening items or a save window is open. Finish that first, then update.":
+    "Stowy masih membuka item atau jendela simpan masih terbuka. Selesaikan dulu, lalu perbarui.",
+  "The update couldn't be installed. Your current version still works. Try again, or download it yourself.":
+    "Pembaruan belum bisa dipasang. Versi Anda sekarang tetap berfungsi. Coba lagi, atau unduh sendiri.",
+  "Downloading. Stowy will close, install the update, then open again.":
+    "Mengunduh. Stowy akan tertutup, memasang pembaruan, lalu terbuka lagi.",
+  "Open download page": "Buka halaman unduhan",
+  "Couldn't check for updates. Check your internet connection, then try again.":
+    "Pembaruan belum bisa diperiksa. Periksa koneksi internet Anda, lalu coba lagi.",
+  "Stowy contacts GitHub only when you click these buttons, and sends nothing about your workspaces. Updates are only installed after their signature is checked.":
+    "Stowy hanya menghubungi GitHub saat tombol ini diklik, dan tidak mengirim apa pun tentang ruang kerja Anda. Pembaruan hanya dipasang setelah tanda tangannya diperiksa.",
   Feedback: "Masukan",
   "Report a bug": "Laporkan bug",
   "Suggest an idea": "Beri saran",

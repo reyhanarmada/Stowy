@@ -2,7 +2,7 @@
 use crate::feedback::{self, FeedbackKind};
 use crate::opener::{shell_open, WindowsOpener};
 use crate::shortcut::Shortcut;
-use crate::{chrome, open_items, panel, windows_probe, windows_ui, GlobalShortcuts};
+use crate::{chrome, open_items, panel, update, windows_probe, windows_ui, GlobalShortcuts};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -567,6 +567,16 @@ pub fn get_app_info() -> AppInfo {
 #[tauri::command(async)]
 pub fn open_feedback(kind: FeedbackKind) -> Reply<()> {
     shell_open(&feedback::current_url(kind)).map_err(|_| fail("E08"))
+}
+
+#[tauri::command]
+pub async fn install_update(app: AppHandle, version: String) -> Reply<()> {
+    update::install(&app, &version).await.map_err(fail)
+}
+
+#[tauri::command(async)]
+pub fn open_releases() -> Reply<()> {
+    shell_open(&feedback::releases_url()).map_err(|_| fail("E08"))
 }
 
 #[tauri::command]

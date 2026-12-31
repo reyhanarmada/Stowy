@@ -3,6 +3,7 @@ import * as api from "../api";
 import { Icon } from "../components/Icon";
 import { type Language, t, type Text } from "../i18n";
 import { codeOf, message, shortcutLabel } from "../text";
+import { isNewer, latestVersion } from "../update";
 
 const DEFAULT = "ctrl+alt+space";
 const NAMED: Record<string, string> = {
@@ -201,6 +202,7 @@ export function Settings() {
             </p>
           </div>
         </section>
+        {info && <Updates {...info} />}
         <section className="stack-s">
           <h3>{t("Feedback")}</h3>
           <div className="card pad stack-m">
@@ -219,13 +221,87 @@ export function Settings() {
             </p>
           </div>
         </section>
-        {info && (
-          <p className="note">
-            Stowy {info.version}, Windows {info.windows}
-          </p>
-        )}
       </main>
     </div>
+  );
+}
+
+function Updates({ version, windows }: { version: string; windows: string }) {
+  const [latest, setLatest] = useState<string>();
+  const [checking, setChecking] = useState(false);
+  const [installing, setInstalling] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState("");
+
+  const install = async (target: string) => {
+    setInstalling(true);
+    setFailed(false);
+    setError("");
+    await api.installUpdate(target).catch((e) => {
+      setFailed(true);
+      setError(message(codeOf(e)));
+    });
+    setInstalling(false);
+  };
+
+  const check = async () => {
+    setChecking(true);
+    setFailed(false);
+    setError("");
+    setLatest(undefined);
+    await latestVersion().then(setLatest, () =>
+      setError(t("Couldn't check for updates. Check your internet connection, then try again.")),
+    );
+    setChecking(false);
+  };
+
+  const available = !!latest && isNewer(latest, version);
+  return (
+    <section className="stack-s">
+      <h3>{t("Updates")}</h3>
+      <div className="card pad stack-m">
+        <div className="row wrap">
+          <span className="grow">
+            Stowy {version}, Windows {windows}
+          </span>
+          <button className="button small" disabled={checking || installing} onClick={check}>
+            {t("Check for updates")}
+          </button>
+        </div>
+        {(checking || latest) && (
+          <div className="row wrap">
+            <strong className="grow" role="status">
+              {checking
+                ? t("Checking…")
+                : installing
+                  ? t("Downloading. Stowy will close, install the update, then open again.")
+                  : available
+                  ? t("Stowy {version} is available.", { version: latest })
+                  : t("You have the latest version.")}
+            </strong>
+            {available && !installing && (
+              <button className="button primary" onClick={() => install(latest)}>
+                {t("Update now")}
+              </button>
+            )}
+          </div>
+        )}
+        {error && (
+          <div className="notice" role="alert">
+            <Icon name="warning" />
+            <span className="grow">{error}</span>
+            {failed && (
+              <button className="button small" onClick={() => api.openReleases().catch((e) => setError(message(codeOf(e))))}>
+                {t("Open download page")}
+              </button>
+            )}
+          </div>
+        )}
+        <p className="note">
+          {t("Stowy contacts GitHub only when you click these buttons, and sends nothing about your workspaces. Updates are only installed after their signature is checked.")}
+        </p>
+      </div>
+    </section>
   );
 }
 
