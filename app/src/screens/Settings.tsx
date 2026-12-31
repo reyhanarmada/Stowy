@@ -302,7 +302,7 @@ function Browser() {
                 <Step text="Open {page} in Chrome or another Chromium browser." name="chrome://extensions" />
               </li>
               <li>
-                <Step text="Turn on {button} in the top right." name="Developer mode" />
+                <Step text="Turn on {button} in the top right, and keep it on." name="Developer mode" />
               </li>
               <li>
                 <Step text="Click {button}, then choose this folder:" name="Load unpacked" />

@@ -364,6 +364,7 @@ pub async fn resume(app: AppHandle, input: ResumeInput) -> Reply<Vec<ItemResult>
                 Ok(workspace)
             })?
             .items;
+        let saved: Vec<_> = items.iter().filter(|i| i.kind == ItemKind::Tab).cloned().collect();
         if let Some(only) = input.item_ids {
             items.retain(|i| only.contains(&i.id));
         }
@@ -373,11 +374,12 @@ pub async fn resume(app: AppHandle, input: ResumeInput) -> Reply<Vec<ItemResult>
             let _ = state.store(|s| s.record(op, r));
             let _ = app.emit("resume-progress", Progress { operation_id: op, result: r.clone() });
         };
-        let browser_of = |profile: &str| state.store(|s| s.setting(&browser_key(profile))).ok().flatten().map(Into::into);
+        let browser_of = |profile: &str| state.store(|s| s.setting(&format!("browser:{profile}"))).ok().flatten().map(Into::into);
+        let current = |profile: &str| state.store(|s| s.current_profile(profile)).unwrap_or_else(|_| profile.into());
         // Tab dikirim sekaligus supaya urutan dan jendelanya terjaga. Browser yang lambat tidak menahan item lain.
         let (tabs, others): (Vec<_>, Vec<_>) = items.iter().cloned().partition(|i| i.kind == ItemKind::Tab);
         let mut results = std::thread::scope(|scope| {
-            let tabs = scope.spawn(|| chrome::open(&tabs, &cancel, &browser_of, &report));
+            let tabs = scope.spawn(|| chrome::open(&tabs, &saved, &cancel, &browser_of, &current, &report));
             let mut results = run(&others, Arc::new(WindowsOpener), &cancel, LAUNCH_TIMEOUT, &mut |r| report(r));
             results.extend(tabs.join().unwrap_or_default());
             results
@@ -454,16 +456,12 @@ pub fn set_shortcut(app: AppHandle, state: State<AppState>, value: Option<String
     state.store(|s| s.set_setting("shortcut", &stored))
 }
 
-fn browser_key(profile: &str) -> String {
-    format!("browser:{profile}")
-}
-
 fn enable_chrome(app: &AppHandle) -> Reply<()> {
     let handle = app.clone();
     // Lokasi browser dicatat supaya tabnya bisa dibuka lagi saat browser itu belum berjalan.
     let greeted = move |profile: &str, browser: &Path| {
         let state = handle.state::<AppState>();
-        let _ = state.store(|s| s.set_setting(&browser_key(profile), &browser.to_string_lossy()));
+        let _ = state.store(|s| s.greet_browser(profile, &browser.to_string_lossy(), &chrome::profiles()));
     };
     chrome::enable(&crate::data_folder(), greeted).map_err(|_| fail("CHROME_FAILED"))
 }

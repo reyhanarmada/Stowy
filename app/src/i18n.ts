@@ -261,7 +261,7 @@ const ID = {
   "Install in another browser or profile": "Pasang di browser atau profil lain",
   "How to install the extension": "Cara memasang ekstensi",
   "Open {page} in Chrome or another Chromium browser.": "Buka {page} di Chrome atau browser berbasis Chromium.",
-  "Turn on {button} in the top right.": "Nyalakan {button} di kanan atas.",
+  "Turn on {button} in the top right, and keep it on.": "Nyalakan {button} di kanan atas, dan biarkan menyala.",
   "Click {button}, then choose this folder:": "Klik {button}, lalu pilih folder ini:",
   Copied: "Tersalin",
   "Copy location": "Salin lokasi",

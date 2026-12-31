@@ -30,7 +30,7 @@ You need Windows 11 x64.
 2. Compare its checksum with the release notes:
 
    ```powershell
-   Get-FileHash .\Stowy_0.1.0-alpha.8_x64-setup.exe
+   Get-FileHash .\Stowy_0.1.0-alpha.11_x64-setup.exe
    ```
 
 3. Run the installer. It doesn't need administrator access.
@@ -42,7 +42,7 @@ The installer isn't digitally signed yet, so Windows may show "Windows protected
 The extension isn't in the Chrome Web Store yet, so you install it by hand:
 
 1. In Stowy, open **Settings**, then click **Connect browser**.
-2. In your browser, open `chrome://extensions` and turn on **Developer mode**.
+2. In your browser, open `chrome://extensions` and turn on **Developer mode**. Keep it on, or the browser turns the extension off.
 3. Click **Load unpacked**, then choose the folder that Stowy shows you.
 
 It has been tested in Google Chrome and Helium.

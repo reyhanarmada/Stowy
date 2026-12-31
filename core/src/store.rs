@@ -370,6 +370,32 @@ impl Store {
         Ok(())
     }
 
+    /// Ekstensi yang dipasang ulang mendapat profil baru. Saat profil baru menyapa, profil lama di browser yang sama
+    /// dianggap sudah diganti, kecuali sedang tersambung. Profil lama yang menyapa lagi kembali berdiri sendiri.
+    pub fn greet_browser(&mut self, profile: &str, browser: &str, connected: &[String]) -> Result<(), StoreError> {
+        let tx = self.conn.transaction()?;
+        let put = |key: String, value: &str| tx.execute("INSERT OR REPLACE INTO settings VALUES(?1, ?2)", [&key, value]);
+        let own = format!("instead:{profile}");
+        let known = tx.query_row("SELECT 1 FROM settings WHERE key = ?1", [&own], |_| Ok(())).optional()?.is_some();
+        put(own, "")?;
+        put(format!("browser:{profile}"), browser)?;
+        if !known {
+            let others: Vec<String> = tx
+                .prepare("SELECT substr(key, 9) FROM settings WHERE key LIKE 'browser:%' AND value = ?1")?
+                .query_map([browser], |r| r.get(0))?
+                .collect::<Result<_, _>>()?;
+            for old in others.iter().filter(|o| *o != profile && !connected.contains(o)) {
+                put(format!("instead:{old}"), profile)?;
+            }
+        }
+        Ok(tx.commit()?)
+    }
+
+    pub fn current_profile(&self, profile: &str) -> Result<String, StoreError> {
+        let instead = self.setting(&format!("instead:{profile}"))?;
+        Ok(instead.filter(|p| !p.is_empty()).unwrap_or_else(|| profile.into()))
+    }
+
     pub fn finish(&mut self, op: Uuid) -> Result<(), StoreError> {
         self.active.remove(&op);
         self.touch(

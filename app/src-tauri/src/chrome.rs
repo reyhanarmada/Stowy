@@ -37,7 +37,8 @@ const PROTOCOL: u64 = 1;
 const REGISTRY: &[&str] = &[r"Software\Google\Chrome\NativeMessagingHosts", r"Software\Chromium\NativeMessagingHosts"];
 const MAX_FRAME: usize = 8 << 20;
 const ANSWER_LIMIT: Duration = Duration::from_secs(20);
-const LAUNCH_LIMIT: Duration = Duration::from_secs(12);
+/// Tepat setelah Windows menyala, browser bisa perlu jauh lebih lama daripada biasanya.
+const LAUNCH_LIMIT: Duration = Duration::from_secs(45);
 const BYE: &[u8] = b"bye";
 
 fn read_frame(from: &mut impl Read) -> io::Result<Vec<u8>> {
@@ -165,6 +166,10 @@ fn find(profile: &str) -> Option<Arc<Link>> {
     links().into_iter().find(|l| l.profile == profile)
 }
 
+pub fn profiles() -> Vec<String> {
+    links().iter().map(|l| l.profile.clone()).collect()
+}
+
 pub struct Status {
     pub enabled: bool,
     pub outdated: bool,
@@ -223,6 +228,11 @@ fn listen(greeted: impl Fn(&str, &Path) + Send + Sync + 'static) {
     });
 }
 
+/// Nomor di extension/manifest.json mengikuti versi Stowy, misalnya 0.1.0-alpha.11 menjadi 0.1.0.11.
+fn extension_version() -> String {
+    env!("CARGO_PKG_VERSION").replace("-alpha.", ".")
+}
+
 fn greet(mut pipe: File, greeted: &dyn Fn(&str, &Path)) -> Option<()> {
     let mut pid = 0;
     unsafe { GetNamedPipeClientProcessId(HANDLE(pipe.as_raw_handle()), &mut pid) }.ok()?;
@@ -234,7 +244,7 @@ fn greet(mut pipe: File, greeted: &dyn Fn(&str, &Path)) -> Option<()> {
         return pipe.sync_all().ok();
     }
     let browser = parent_exe(pid)?;
-    let hello = ask(&mut pipe, json!({ "type": "hello" })).ok()?;
+    let hello = ask(&mut pipe, json!({ "type": "hello", "version": extension_version() })).ok()?;
     let compatible = hello["protocol"] == PROTOCOL;
     OUTDATED.store(!compatible, SeqCst);
     let profile = hello["profile"].as_str().filter(|p| compatible && uuid::Uuid::parse_str(p).is_ok())?.to_owned();
@@ -396,24 +406,34 @@ fn plan(items: &[Item]) -> Vec<(String, Vec<Vec<&Item>>)> {
     profiles.into_iter().map(|(p, windows)| (p, windows.into_iter().map(|(_, tabs)| tabs).collect())).collect()
 }
 
-fn launch(profile: &str, browser: &Path, cancel: &AtomicBool) -> Option<Arc<Link>> {
+/// Alamat tab lain dari jendela asal yang sama, supaya tab yang dibuka satu per satu tetap berkumpul.
+fn beside<'a>(group: &[&Item], saved: &'a [Item]) -> Vec<&'a str> {
+    let others = saved.iter().filter(|s| group.iter().all(|i| i.id != s.id) && s.opener_id == group[0].opener_id);
+    others.map(|s| s.locator.as_str()).collect()
+}
+
+fn launch(connected: &dyn Fn() -> Option<Arc<Link>>, browser: &Path, cancel: &AtomicBool) -> Option<Arc<Link>> {
     let quiet = Stdio::null;
     Command::new(browser).stdin(quiet()).stdout(quiet()).stderr(quiet()).spawn().ok()?;
     let deadline = Instant::now() + LAUNCH_LIMIT;
     while Instant::now() < deadline && !cancel.load(SeqCst) {
         std::thread::sleep(Duration::from_millis(250));
-        if let Some(link) = find(profile) {
+        if let Some(link) = connected() {
             return Some(link);
         }
     }
     None
 }
 
+/// `saved` semua tab di ruang kerjanya, termasuk yang tidak diminta.
 /// `browser_of` memberi lokasi browser terakhir untuk sebuah profil, dipakai bila browsernya belum berjalan.
+/// `current` memberi profil penggantinya bila ekstensinya pernah dipasang ulang.
 pub fn open(
     items: &[Item],
+    saved: &[Item],
     cancel: &AtomicBool,
     browser_of: &dyn Fn(&str) -> Option<PathBuf>,
+    current: &dyn Fn(&str) -> String,
     on_result: &dyn Fn(&ItemResult),
 ) -> Vec<ItemResult> {
     let mut all = Vec::new();
@@ -433,14 +453,17 @@ pub fn open(
             continue;
         }
         let allowed = || ENABLED.load(SeqCst).then(|| browser_of(&profile)).flatten().filter(|b| b.is_file());
-        let link = find(&profile).or_else(|| launch(&profile, &allowed()?, cancel));
+        // Ditanyakan ulang selama menunggu, karena penggantinya bisa baru dikenal saat menyapa.
+        let connected = || find(&current(&profile));
+        let link = connected().or_else(|| launch(&connected, &allowed()?, cancel));
         let Some(link) = link else {
             members().for_each(|i| report(i, Outcome::NeedsAction, Some("E02")));
             continue;
         };
         let question: Vec<Vec<Value>> =
             windows.iter().map(|w| w.iter().map(|i| json!({ "item": i.id, "url": i.locator })).collect()).collect();
-        let answer = link.ask(json!({ "type": "open", "windows": question }));
+        let beside: Vec<_> = windows.iter().map(|w| beside(w, saved)).collect();
+        let answer = link.ask(json!({ "type": "open", "windows": question, "beside": beside }));
         for item in members() {
             let id = item.id.to_string();
             let found = answer.as_ref().and_then(|a| a["results"].as_array()?.iter().find(|r| r["item"] == id.as_str()));
@@ -474,6 +497,7 @@ mod tests {
         let manifest: Value = serde_json::from_str(include_str!("../../../extension/manifest.json")).unwrap();
         assert_eq!(manifest["permissions"], json!(["tabs", "nativeMessaging", "storage"]));
         assert_eq!(manifest["incognito"], "not_allowed");
+        assert_eq!(manifest["version"], extension_version());
         assert!(manifest["key"].is_string());
         assert!(include_str!("../../../extension/background.js").contains(HOST));
     }
@@ -530,9 +554,16 @@ mod tests {
     }
 
     #[test]
+    fn neighbours_come_from_the_same_saved_window() {
+        let saved = [item("1", "p/7"), item("2", "q/7"), item("3", "p/9"), item("4", "p/7")];
+        assert_eq!(beside(&[&saved[0]], &saved), ["4"]);
+        assert!(beside(&[&saved[0], &saved[3]], &saved).is_empty());
+    }
+
+    #[test]
     fn unconnected_browser_is_reported_without_opening_another() {
         let items = [item("https://a.id/", "hilang/1"), item("https://a.id/?token=x", "hilang/1")];
-        let got = open(&items, &AtomicBool::new(false), &|_| None, &|_| ());
+        let got = open(&items, &items, &AtomicBool::new(false), &|_| None, &|p| p.into(), &|_| ());
         let reasons: Vec<_> = got.iter().map(|r| (r.outcome, r.reason.as_deref())).collect();
         assert_eq!(reasons, [(Outcome::NeedsAction, Some("E08")), (Outcome::NeedsAction, Some("E02"))]);
     }

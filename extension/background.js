@@ -17,9 +17,42 @@ async function profileId() {
   return created;
 }
 
+/** Browser terus menjalankan kode lama setelah Stowy diperbarui. Sekali per versi, supaya tidak berputar terus. */
+async function outdated(version) {
+  if (!version || version === chrome.runtime.getManifest().version) return false;
+  const { reloadedFor } = await chrome.storage.local.get("reloadedFor");
+  if (reloadedFor === version) return false;
+  await chrome.storage.local.set({ reloadedFor: version });
+  return true;
+}
+
 async function normalWindows() {
   const all = await chrome.windows.getAll({ populate: true, windowTypes: ["normal"] });
   return all.filter((w) => !w.incognito);
+}
+
+const isBlank = (url) => /^(about:blank|[a-z-]+:\/\/(newtab|new-tab-page)\/?)$/i.test(url ?? "");
+const outcomeOf = (work) => work.then(() => "opened", () => "failed");
+
+/** Di jendela `near`, atau di jendela yang hanya berisi tab kosong `blank`, atau di jendela baru. */
+async function openTabs(urls, near, blank) {
+  const host = near ?? blank;
+  if (!host) {
+    const outcome = await outcomeOf(chrome.windows.create({ url: urls, focused: true }));
+    return urls.map(() => outcome);
+  }
+  const { windowId } = host;
+  const outcomes = [];
+  for (const [n, url] of urls.entries()) {
+    outcomes.push(await outcomeOf(chrome.tabs.create({ windowId, url, active: n === 0 })));
+  }
+  // Mengganti alamat tab kosong bisa gagal diam-diam selagi dimuat, jadi tabnya ditutup setelah ada penggantinya.
+  if (!near && outcomes.includes("opened")) {
+    const now = await chrome.tabs.get(blank.id).catch(() => undefined);
+    if (isBlank(now && addressOf(now))) await chrome.tabs.remove(blank.id).catch(() => {});
+  }
+  await chrome.windows.update(windowId, { focused: true });
+  return outcomes;
 }
 
 const answers = {
@@ -33,28 +66,31 @@ const answers = {
     ),
   }),
 
-  // Tab yang sudah terbuka dipakai lagi di tempatnya. Tidak ada tab yang dipindah atau ditutup.
-  open: async ({ windows }) => {
-    const existing = (await normalWindows()).flatMap((w) => w.tabs);
+  // Tab yang sudah terbuka dipakai lagi di tempatnya. Tidak ada tab yang dipindah, dan hanya tab kosong yang ditutup.
+  // `beside` berisi alamat tab lain dari jendela asal yang sama, yang tidak ikut diminta.
+  open: async ({ windows, beside = [] }) => {
+    const all = await normalWindows();
+    const existing = all.flatMap((w) => w.tabs);
+    const at = (url) => existing.find((t) => addressOf(t) === url);
+    let blank = all.find((w) => w.tabs.length === 1 && isBlank(addressOf(w.tabs[0])))?.tabs[0];
     const results = [];
     let first;
     let created = false;
-    for (const tabs of windows) {
+    for (const [i, tabs] of windows.entries()) {
       const fresh = [];
       for (const { item, url } of tabs) {
-        const found = existing.find((t) => addressOf(t) === url);
+        const found = at(url);
         first ??= found;
         if (found) results.push({ item, outcome: "alreadyOpen" });
         else if (isWeb(url)) fresh.push({ item, url });
         else results.push({ item, outcome: "failed" });
       }
       if (!fresh.length) continue;
-      const outcome = await chrome.windows.create({ url: fresh.map((t) => t.url), focused: true }).then(
-        () => "opened",
-        () => "failed",
-      );
-      created ||= outcome === "opened";
-      results.push(...fresh.map(({ item }) => ({ item, outcome })));
+      const near = [...tabs.map((t) => t.url), ...(beside[i] ?? [])].map(at).find(Boolean);
+      const outcomes = await openTabs(fresh.map((t) => t.url), near, blank);
+      if (!near) blank = undefined;
+      created ||= outcomes.includes("opened");
+      results.push(...fresh.map(({ item }, n) => ({ item, outcome: outcomes[n] })));
     }
     if (first && !created) {
       await chrome.tabs.update(first.id, { active: true });
@@ -65,6 +101,7 @@ const answers = {
 };
 
 async function answer(from, message) {
+  if (message.type === "hello" && (await outdated(message.version))) return chrome.runtime.reload();
   failures = 0;
   void chrome.action.setTitle({ title: "Stowy: connected" });
   let reply;

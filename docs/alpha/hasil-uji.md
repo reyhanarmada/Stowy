@@ -163,3 +163,48 @@ Bahasa awal menjadi Inggris, dengan Indonesia sebagai pilihan di Pengaturan. Diu
 | Mulai ulang Stowy | Pilihan bahasa bertahan |
 
 Teks menu tray, dialog keluar, dan pemilih file belum diperiksa langsung di layar.
+
+# Hasil uji alpha 0.1.0-alpha.9
+
+31 Desember 2026, perangkat yang sama. Tes otomatis lulus: 60 inti, 43 aplikasi, 89 tampilan.
+
+**Dilaporkan pengguna di alpha.8.** Setelah Windows dinyalakan ulang, tab gagal karena browser belum tersambung dalam 12 detik. Setelah dicoba lagi satu per satu, tiap tab terbuka di jendela sendiri.
+
+Diuji dengan Helium asli, profil sementara, dan halaman lokal:
+
+| Uji | Hasil |
+|---|---|
+| Lanjutkan 5 tab saat browser tertutup dan sengaja diperlambat | Semua terbuka setelah 22 detik, di satu jendela, tanpa sisa tab kosong |
+| Buka 4 tab satu per satu | Semua masuk ke jendela tab yang masih terbuka |
+
+Kejadian setelah Windows benar-benar dinyalakan ulang belum diulang dengan versi ini.
+
+# Hasil uji alpha 0.1.0-alpha.10
+
+31 Desember 2026, perangkat yang sama. Tes otomatis lulus: 60 inti, 43 aplikasi, 90 tampilan.
+
+**Dilaporkan pengguna di alpha.9.** Helium membuka jendela kosong, lalu jendela kedua berisi tab. Salinan ekstensi yang dijalankan Helium tidak memuat perbaikan alpha.9.
+
+Diuji dengan Helium asli dan profil sementara:
+
+| Uji | Hasil |
+|---|---|
+| Berkas ekstensi diganti selagi browser berjalan, lalu Stowy dibuka | Ekstensi berganti ke versi baru dan tersambung sendiri |
+| Folder ekstensi tetap versi lama | Dicoba sekali, lalu tetap tersambung |
+| Developer mode mati | Browser menonaktifkan ekstensi. Petunjuk pemasangan sekarang menyebutnya |
+| Lanjutkan 5 tab saat browser tertutup | Satu jendela, tanpa jendela kosong |
+
+**Ikon tray kedua** setelah Quit berasal dari Lucent Obsidian, yang memasang tray sendiri. Dipastikan pengguna, bukan masalah Stowy.
+
+# Hasil uji alpha 0.1.0-alpha.11
+
+31 Desember 2026, perangkat yang sama. Tes otomatis lulus: 63 inti, 43 aplikasi, 90 tampilan.
+
+**Dilaporkan pengguna di alpha.10.** Semua tab gagal dengan "Your browser isn't connected yet", karena ekstensinya dihapus lalu dipasang lagi dan mendapat profil baru.
+
+| Uji di Helium asli, profil sementara | alpha.10 | alpha.11 |
+|---|---|---|
+| Hapus dan pasang lagi ekstensi, lalu lanjutkan sesi lama | Gagal setelah 45 detik | Terbuka dalam 0,1 detik, satu jendela |
+| Lanjutkan 5 tab saat browser tertutup | Satu jendela | Satu jendela |
+
+Batas: setelah dipasang ulang, layar Perbarui bisa menampilkan tab yang sudah tersimpan sebagai tab baru.

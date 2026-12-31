@@ -1,6 +1,6 @@
 # Stowy · Functional Requirements Document
 
-**Versi 1.9 · 31 Desember 2026 · Spesifikasi usulan Windows 11 x64**  
+**Versi 1.12 · 31 Desember 2026 · Spesifikasi usulan Windows 11 x64**  
 [PRD dan prioritas](PRD.md) · [Desain dan teks antarmuka](design.md)
 
 Dokumen ini menentukan perilaku yang harus dapat diuji. **Wajib** berlaku untuk P0. Bagian P1 dan P2 berfungsi sebagai kontrak pengembangan setelah rilis pertama. ID `Fxx` dipakai pada isu implementasi, `Txx` untuk tes dan `Sxx` untuk layar.
@@ -106,6 +106,8 @@ Host desktop memvalidasi setiap perintah, memegang akses database dan membuat da
 
 **Perilaku alpha (0.1.0-alpha.4).** Bagian ini berbeda dari kontrak di atas sampai beta:
 
+- Ekstensi yang dihapus lalu dipasang lagi mendapat profil baru. Profil baru menggantikan profil lama di browser yang sama, kecuali profil lama sedang tersambung. Bila profil lama tersambung lagi, tabnya kembali ke sana.
+- Setelah Stowy diperbarui, ekstensi memuat ulang dirinya sekali per versi bila nomor versinya berbeda dari Stowy. **Developer mode** harus tetap menyala, karena tanpa itu browser menonaktifkan ekstensi yang dipasang manual.
 - Ekstensi dipasang manual lewat **Load unpacked** dari folder yang ikut terpasang bersama Stowy. ID-nya tetap karena manifest memuat kunci publik. Browser lain berbasis Chromium didukung bila membaca pendaftaran penghubung milik Chrome atau Chromium.
 - Izin ekstensi bertambah `storage`, hanya untuk ID profil acak.
 - Kode pasangan belum ada. Gantinya, browser hanya menerima ID ekstensi Stowy, pipa lokal hanya terbuka untuk akun Windows yang sama, dan kedua ujungnya harus `stowy.exe` yang sama. Lebih dari satu profil boleh tersambung.
@@ -167,14 +169,14 @@ Untuk setiap permintaan, tunggu bukti target sudah hilang maksimal 10 detik. Dia
 - Gunakan kembali file yang sama bila adaptor membuktikan identitasnya. Cocokkan proyek dengan folder dan jenis pembukanya. Nama pendek, nama proses, atau judul yang sama tidak cukup.
 - Untuk Chrome cocokkan profil dan URL lengkap yang diizinkan, termasuk parameter dan fragmen. Petakan satu tab terbuka ke paling banyak satu item. Jangan memindahkan tab lain.
 - Jika jumlah tab terbuka yang cocok melebihi jumlah item dengan URL itu, tandai item **Perlu tindakan** dengan E17 dan tampilkan S06a. Pengguna memilih tab, **Buka salinan baru**, atau **Lewati**. Item lain tetap diproses. Tidak ada pilihan awal, dan keputusan hanya berlaku untuk operasi ini. Periksa ulang tab yang dipilih sebelum memakainya. Jika sudah berubah atau tertutup, muat ulang pilihan.
-- Mode awal membuka tab yang belum ada dalam jendela baru per kelompok jendela asal pada profil yang sama. Jika semua sudah ada, tidak membuat jendela kosong. Tab yang sudah terbuka tetap pada tempatnya. Aktifkan tab acuan hanya pada jendela yang dikelola Stowy.
+- Mode awal membuka tab yang belum ada bersama tab sekelompok yang sudah terbuka, atau dalam jendela baru per kelompok jendela asal pada profil yang sama. Jika semua sudah ada, tidak membuat jendela kosong. Tab yang sudah terbuka tetap pada tempatnya. Aktifkan tab acuan hanya pada jendela yang dikelola Stowy.
 - Tanpa ekstensi, tautan manual dapat dibuka di browser default setelah persetujuan. Untuk tab profil yang putus, jangan beralih profil diam-diam. Tawarkan sambungkan ulang atau lewati.
 - Jendela baru yang terdeteksi belum membuktikan dokumen terbuka. Bedakan **Terbuka**, **Sudah terbuka**, **Permintaan terkirim**, **Perlu tindakan**, **Dilewati** dan **Gagal**. Tab “Terbuka” berarti tab dengan URL cocok tersedia, bukan jaminan isi halaman berhasil dimuat.
 - Hitung satu hasil akhir per item. Semua terverifikasi berarti selesai. Hasil lain menghasilkan ringkasan parsial atau gagal jika tidak ada item yang dapat diproses. Jangan hapus ruang kerja setelah berhasil.
 - Jika Windows menolak membuka item **Aplikasi** dengan galat sementara, ulangi otomatis sampai dua kali sebelum melaporkannya. Sebut sebagai kegagalan sementara, bukan aplikasi yang dicopot.
 - **Coba lagi** memakai daftar belum selesai, memeriksa ulang item yang mungkin terlambat terbuka, dan tidak menyentuh yang sudah berhasil. Jangan menjalankan ulang permintaan dengan hasil belum pasti tanpa konfirmasi.
 
-**Tab pada alpha (0.1.0-alpha.4).** Tab dengan alamat persis sama yang sudah terbuka dilaporkan **Sudah terbuka** dan tidak dipindah. Bila ada beberapa, yang pertama dipakai tanpa menanyakan (E17 dan S06a belum ada). Sisanya dibuka di jendela baru, satu jendela per jendela asal. Browser yang belum berjalan dijalankan dulu lewat lokasi terakhirnya. Bila ekstensinya tidak menjawab dalam 12 detik, hasilnya E02 dan tidak ada browser lain yang dipakai diam-diam.
+**Tab pada alpha (0.1.0-alpha.9).** Tab dengan alamat persis sama yang sudah terbuka dilaporkan **Sudah terbuka** dan tidak dipindah. Bila ada beberapa, yang pertama dipakai tanpa menanyakan (E17 dan S06a belum ada). Sisanya dibuka di jendela yang memuat tab lain dari jendela asal yang sama, termasuk saat item dibuka satu per satu. Bila belum ada, pakai jendela browser yang hanya berisi satu tab kosong, atau buat jendela baru per jendela asal. Hanya tab kosong itu yang boleh ditutup. Browser yang belum berjalan dijalankan dulu lewat lokasi terakhirnya. Bila ekstensinya tidak menjawab dalam 45 detik, hasilnya E02 dan tidak ada browser lain yang dipakai diam-diam.
 
 ### F09 · Tata letak dan monitor · S03, S06
 

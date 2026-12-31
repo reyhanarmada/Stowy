@@ -87,3 +87,44 @@ fn foreign_data_is_untouched() {
     assert_eq!(Store::open(&path).err(), Some(StoreError::Unreadable));
     assert_eq!(fs::read(&path).unwrap(), before);
 }
+
+#[test]
+fn reinstalled_extension_replaces_the_profile_it_left_behind() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(&dir.path().join("stowy.db")).unwrap();
+    store.greet_browser("lama", "helium.exe", &[]).unwrap();
+    store.greet_browser("lain", "chrome.exe", &[]).unwrap();
+    assert_eq!(store.current_profile("lama").unwrap(), "lama");
+
+    store.greet_browser("baru", "helium.exe", &[]).unwrap();
+    assert_eq!(store.current_profile("lama").unwrap(), "baru");
+    assert_eq!(store.current_profile("lain").unwrap(), "lain");
+    store.greet_browser("terbaru", "helium.exe", &[]).unwrap();
+    assert_eq!(store.current_profile("lama").unwrap(), "terbaru");
+}
+
+#[test]
+fn separate_browser_profiles_stay_separate() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(&dir.path().join("stowy.db")).unwrap();
+    store.greet_browser("kerja", "helium.exe", &[]).unwrap();
+    // Sedang tersambung, jadi jelas bukan ekstensi yang dihapus.
+    store.greet_browser("pribadi", "helium.exe", &["kerja".into()]).unwrap();
+    assert_eq!(store.current_profile("kerja").unwrap(), "kerja");
+    // Tadinya dikira sudah dihapus, lalu muncul lagi.
+    store.greet_browser("tamu", "helium.exe", &[]).unwrap();
+    assert_eq!(store.current_profile("kerja").unwrap(), "tamu");
+    store.greet_browser("kerja", "helium.exe", &[]).unwrap();
+    store.greet_browser("tamu", "helium.exe", &[]).unwrap();
+    assert_eq!(store.current_profile("kerja").unwrap(), "kerja");
+}
+
+#[test]
+fn profiles_known_before_this_rule_are_replaced_too() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(&dir.path().join("stowy.db")).unwrap();
+    store.set_setting("browser:lama", "helium.exe").unwrap();
+    store.set_setting("browser:baru", "helium.exe").unwrap();
+    store.greet_browser("baru", "helium.exe", &[]).unwrap();
+    assert_eq!(store.current_profile("lama").unwrap(), "baru");
+}
