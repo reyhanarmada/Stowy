@@ -186,3 +186,11 @@ footer { display: flow-root; overflow: clip; background: linear-gradient(var(--s
   .tick { width: 32px; right: -8px; top: -12px; }
   .install li { padding-left: 52px; }
 }
+
+.policy { max-width: 760px; padding-block: 48px 96px; }
+.policy h1 { margin-top: 40px; font-size: clamp(42px, 7vw, 72px); }
+.policy h2 { margin-top: 48px; font-size: 28px; line-height: 34px; letter-spacing: -0.02em; }
+.policy h2 + *, .policy p + ul, .policy ul + p { margin-top: 12px; }
+.policy ul { list-style: disc; padding-left: 22px; }
+.policy li + li { margin-top: 8px; }
+.policy code { overflow-wrap: anywhere; }
