@@ -1,6 +1,6 @@
 # Stowy · Product Requirements Document
 
-**Versi 1.18 · 31 Desember 2026 · Usulan rilis pertama untuk Windows 11 x64**  
+**Versi 1.19 · 31 Desember 2026 · Usulan rilis pertama untuk Windows 11 x64**  
 Pemilik keputusan produk: pengelola proyek. Pembaca: desain, engineering, QA, kontributor open source. Dokumen ini mendefinisikan produk yang akan dibuat. Angka keberhasilan dan performa masih berupa sasaran.
 
 [Spesifikasi fungsional](FRD.md) · [Panduan desain](design.md)
@@ -166,12 +166,21 @@ Catat waktu, kesalahan, tindakan yang dibatalkan, dan alasan keraguan. Jangan me
 - **Aksesibilitas.** Seluruh tugas inti dapat dioperasikan melalui keyboard. Bedakan pilihan parsial, status peringatan, dan kegagalan dengan bentuk serta teks. Dukung pengaturan kontras dan gerak Windows.
 - **Ketersediaan.** Fitur lokal tidak memerlukan internet. Situs atau dokumen tersinkron yang memerlukan akses jaringan tetap mengikuti layanan asal.
 - **Distribusi.** Sediakan panduan instalasi, penghapusan data, daftar versi yang diuji, informasi penandatanganan installer, serta petunjuk membangun dari kode sumber. Kode dan aset Stowy berlisensi MIT. Setiap installer menyertakan `LICENSE.txt` dan `THIRD-PARTY-LICENSES.txt`, yang disusun ulang dengan `node uji/lisensi.mjs` setiap kali dependensi berubah.
-  - **Nomor versi.** Aplikasi memakai SemVer. Alpha pertama adalah 0.1.0-alpha.1, beta pertama 0.2.0-beta.1, dan rilis stabil 1.0.0. Nomor versi dokumen ini terpisah dari versi aplikasi.
+  - **Nomor versi.** Aplikasi memakai SemVer. Alpha memakai 0.1.0-alpha.N sampai tahap itu selesai. Mulai beta, akhiran seperti `-beta.1` tidak dipakai lagi. Nomor versi dokumen ini terpisah dari versi aplikasi.
+
+    | Keadaan | Nama yang dibaca pengguna | Tag GitHub |
+    |---|---|---|
+    | Beta pertama | Stowy 0.2 Beta | `v0.2.0` |
+    | Perbaikan bug | Stowy 0.2.1 Beta | `v0.2.1` |
+    | Fitur baru | Stowy 0.3 Beta | `v0.3.0` |
+    | Rilis stabil | Stowy 1.0 | `v1.0.0` |
+
+    Semua versi sebelum 1.0 ditandai *pre-release* di GitHub. Sebelum beta pertama terbit, uji **Perbarui sekarang** dari alpha terakhir ke 0.2.0.
   - **Unduhan.** GitHub Releases pada repo proyek menjadi satu-satunya sumber resmi installer `.exe`. Setiap rilis memuat nomor versi, catatan perubahan, batas yang diketahui, dan checksum SHA-256. File hasil build tidak disimpan di dalam repo.
   - **Landing page.** Satu halaman statis di GitHub Pages memperkenalkan Stowy: masalah yang diselesaikan, cara kerja, tangkapan layar asli, syarat sistem, ringkasan privasi, dan tautan ke repo. Tombol unduh mengarah ke GitHub Releases. Sumbernya ada di folder `situs`. Halaman tidak memakai pelacak dan tidak menjanjikan fitur yang belum lulus uji.
   - **Urutan.** Repo boleh dibuka setelah lisensi ditetapkan. Landing page dibuat setelah alpha memiliki tampilan nyata, dan diterbitkan bersama alpha publik. Tombol unduh memakai label tahap yang berlaku, yaitu alpha atau beta, sampai rilis 1.0.
   - **Peringatan Windows.** Installer tanpa tanda tangan digital dapat memicu SmartScreen. Jika rilis beta belum ditandatangani, jelaskan hal itu di dekat tombol unduh beserta cara mencocokkan checksum.
-- **Penerbitan ekstensi.** Pengguna umum memasang ekstensi melalui Chrome Web Store. Siapkan akun penerbit, kebijakan privasi, alasan izin `tabs` dan `nativeMessaging`, serta materi listing. Waktu tinjauan berada di luar kendali tim. Bila ekstensi belum disetujui, alpha dan beta tetap dapat berjalan tanpa Chrome dengan status itu dinyatakan jelas. Rilis 1.0 menunggu persetujuan karena P04 termasuk P0, kecuali cakupannya diubah di dokumen ini.
+- **Penerbitan ekstensi.** Mulai rilis 1.0, pengguna umum memasang ekstensi melalui Chrome Web Store. Selama alpha dan beta, ekstensi dipasang manual dengan panduan di aplikasi dan README. Siapkan akun penerbit, kebijakan privasi, alasan izin `tabs` dan `nativeMessaging`, serta materi listing. Waktu tinjauan berada di luar kendali tim. Stowy tetap dapat dipakai tanpa ekstensi, dengan status itu dinyatakan jelas. Rilis 1.0 menunggu persetujuan karena P04 termasuk P0, kecuali cakupannya diubah di dokumen ini.
 
 ## 9. Risiko, keputusan, dan rencana rilis
 
@@ -183,15 +192,21 @@ Catat waktu, kesalahan, tindakan yang dibatalkan, dan alasan keraguan. Jangan me
 | Panel terasa berat atau teks menghilang pada wallpaper | Efek tunggal adaptif, permukaan solid, uji perangkat dengan GPU terintegrasi | Desain dan QA |
 | Pemulihan membuka puluhan aplikasi sekaligus | Batasi pembukaan paralel dan izinkan pembatalan | Desktop |
 | Aplikasi pihak ketiga berubah | Matriks versi dan jalur manual, turunkan dukungan yang gagal saat diuji | Pemelihara integrasi |
-| Ekstensi ditolak, tertunda, atau diperbarui lebih dulu daripada aplikasi | Minta izin minimum, ajukan sebelum beta, periksa versi protokol, pertahankan jalur tanpa Chrome | Browser dan rilis |
+| Ekstensi ditolak, tertunda, atau diperbarui lebih dulu daripada aplikasi | Minta izin minimum, ajukan selama beta dan jauh sebelum 1.0, periksa versi protokol, pertahankan jalur tanpa Chrome | Browser dan rilis |
 | Shortcut global mengambil alih perintah aplikasi lain | Uji pada aplikasi target, mudah diubah atau dikosongkan, tray selalu tersedia | Desktop dan QA |
 
 ### Tahapan berdasarkan bukti
 
 1. **Pembuktian teknis.** Uji sambungan Chrome, pemulihan satu folder dan satu dokumen, kondisi jendela campuran, konsumsi panel kaca, dan shortcut awal pada aplikasi target. Pastikan batas adaptor diketahui.
 2. **Alpha lokal.** Selesaikan alur Simpan saja → restart → Lanjutkan → Perbarui. Lulus uji referensi lokal, pemilihan tab dan penyimpanan gagal.
-3. **Beta terbatas.** Ajukan ekstensi ke Chrome Web Store sebelum tahap ini, dengan visibilitas terbatas. Aktifkan Simpan & tutup untuk target yang telah lolos. Lakukan studi pengguna dan uji aksesibilitas. Nonaktifkan jalur tutup yang belum aman. Bagikan installer melalui GitHub Releases sebagai prarilis dan perbarui landing page.
-4. **Rilis 1.0.** Semua P0 di [matriks FRD](FRD.md) lulus, tidak ada cacat kehilangan data, kebocoran, atau tindakan salah sasaran. Terbitkan installer 1.0 di GitHub Releases dan perbarui landing page. Publikasikan keterbatasan dan cara pemulihan yang teruji.
+3. **Beta publik.** Mulai dengan 0.2.0 setelah semua syarat ini terpenuhi:
+   - 5 sampai 10 orang sudah mencoba alpha, dengan aplikasi yang berbeda-beda.
+   - Satu minggu berlalu tanpa bug besar baru, dan tidak ada bug besar yang tersisa. Bug besar berarti sesi hilang, item yang salah terbuka, atau Stowy tidak bisa dibuka.
+   - **Perbarui sekarang** berhasil lewat GitHub di laptop pengelola dan minimal satu penguji lain.
+   - Dokumen Excel dan pembaca PDF sudah diuji, dan batasannya ditulis di catatan rilis.
+
+   Selama beta, kerjakan pengembalian posisi jendela serta Simpan & tutup. Aktifkan Simpan & tutup hanya untuk target yang telah lolos, dan nonaktifkan jalur tutup yang belum aman. Lakukan studi pengguna dan uji aksesibilitas. Ajukan ekstensi ke Chrome Web Store begitu biaya pendaftaran tersedia. Bagikan installer melalui GitHub Releases sebagai prarilis dan perbarui landing page.
+4. **Rilis 1.0.** Semua P0 di [matriks FRD](FRD.md) lulus, ekstensi disetujui dan tersedia di Chrome Web Store, serta tidak ada cacat kehilangan data, kebocoran, atau tindakan salah sasaran. Terbitkan installer 1.0 di GitHub Releases dan perbarui landing page. Publikasikan keterbatasan dan cara pemulihan yang teruji.
 5. **Setelah 1.0.** Prioritaskan P11 bila pengguna paling sering tertahan di tinjauan simpan. Pilih P12 jika masalah terbesarnya adalah mengulang pilihan sesi.
 
 ### Keputusan yang masih terbuka
@@ -218,6 +233,7 @@ Jika ada konflik, keselamatan data dan batas izin pada FRD mengalahkan contoh vi
 
 | Versi | Perubahan | Alasan |
 |---|---|---|
+| 1.19 | Syarat masuk beta yang bisa diperiksa, format versi tanpa akhiran mulai 0.2.0, dan syarat Chrome Web Store pindah dari beta ke 1.0. FRD 1.15 mengikuti | Nomor versi alpha sulit dibaca, dan biaya pendaftaran Chrome Web Store belum tersedia |
 | 1.18 | Semua layar selain panel cepat menjadi satu jendela dengan navbar. Ikon aplikasi asli dari Windows, logo situs dari browser, gambar sesi pilihan pengguna, dan 10 banner rubah. Istilah "ruang kerja" di antarmuka menjadi "sesi". FRD 1.14 dan desain 1.3 mengikuti | Pengguna merasa terlalu banyak jendela dan tombol pindah, dan maskotnya monoton |
 | 1.17 | Bahan pengajuan Chrome Web Store dan halaman kebijakan privasi. Stowy harus mengenali ID dari toko sebelum ekstensi diajukan | Memasang ekstensi secara manual paling menyulitkan pengguna baru |
 | 1.16 | Periksa pembaruan dan Perbarui sekarang, hanya menghubungi GitHub saat diklik. Kunci penanda tangan disimpan pemilik proyek di luar repo. FRD 1.13 mengikuti | Penguji publik perlu tahu ada versi yang sudah diperbaiki |

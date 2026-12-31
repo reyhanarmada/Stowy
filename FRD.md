@@ -1,6 +1,6 @@
 # Stowy · Functional Requirements Document
 
-**Versi 1.14 · 31 Desember 2026 · Spesifikasi usulan Windows 11 x64**  
+**Versi 1.15 · 31 Desember 2026 · Spesifikasi usulan Windows 11 x64**  
 [PRD dan prioritas](PRD.md) · [Desain dan teks antarmuka](design.md)
 
 Dokumen ini menentukan perilaku yang harus dapat diuji. **Wajib** berlaku untuk P0. Bagian P1 dan P2 berfungsi sebagai kontrak pengembangan setelah rilis pertama. ID `Fxx` dipakai pada isu implementasi, `Txx` untuk tes dan `Sxx` untuk layar.
@@ -104,7 +104,7 @@ Host desktop memvalidasi setiap perintah, memegang akses database dan membuat da
 8. **Hubungkan Chrome** membuka listing resmi di Chrome Web Store bila ekstensi belum terpasang. Pengguna memasangnya sendiri. Build rilis hanya mengizinkan ID ekstensi resmi. ID pengembangan hanya berlaku pada build pengembangan.
 9. Saat tersambung, host dan ekstensi bertukar versi protokol. Jika tidak kompatibel, tampilkan E18, sebutkan pihak yang perlu diperbarui, dan jangan mengambil tab. Item lokal tetap dapat digunakan.
 
-**Perilaku alpha (0.1.0-alpha.4).** Bagian ini berbeda dari kontrak di atas sampai beta:
+**Perilaku alpha (0.1.0-alpha.4).** Bagian ini berbeda dari kontrak di atas sampai rilis 1.0, saat ekstensi tersedia di Chrome Web Store:
 
 - Ekstensi yang dihapus lalu dipasang lagi mendapat profil baru. Profil baru menggantikan profil lama di browser yang sama, kecuali profil lama sedang tersambung. Bila profil lama tersambung lagi, tabnya kembali ke sana.
 - Setelah Stowy diperbarui, ekstensi memuat ulang dirinya sekali per versi bila nomor versinya berbeda dari Stowy. **Developer mode** harus tetap menyala, karena tanpa itu browser menonaktifkan ekstensi yang dipasang manual.
